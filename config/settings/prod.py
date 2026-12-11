@@ -9,3 +9,7 @@ SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 SECURE_HSTS_SECONDS = env_int("DJANGO_HSTS_SECONDS", 31536000)
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+
+# Préchargement HSTS : inscription quasi irréversible dans les navigateurs, à décider par Minara
+# une fois le domaine définitif en place. HSTS lui-même reste actif (un an).
+SILENCED_SYSTEM_CHECKS = ["security.W021"]

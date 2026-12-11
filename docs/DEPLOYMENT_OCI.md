@@ -1,86 +1,125 @@
-# Déploiement sur OCI (ARM64) — procédure préparée, non exécutée
+# Mise en ligne sur OCI (ARM64) : pas-à-pas à cocher
 
-> Phase locale : rien de ce document n'a été lancé. Aucune ressource cloud n'a été créée et aucun
-> achat n'a été fait. Ouvrir un compte, choisir une forme d'instance ou un domaine reste une
-> décision de Minara.
+> Rien de ce document n'a été lancé dans le cloud. Les étapes marquées **Minara** demandent ton
+> identité, ta carte ou ta décision : je ne peux pas les faire à ta place. Les autres sont des
+> commandes à copier-coller, préparées et testées en répétition générale.
 
-## Cible
+## 0. Répétition générale sur ton poste (avant tout compte cloud)
 
-- Une instance Ampere (ARM64) sous Ubuntu LTS. Prévoir au moins 2 Go de mémoire (voir le budget
-  dans [OPERATIONS.md](OPERATIONS.md)).
-- Docker Engine et le plugin Compose.
-- Ports ouverts : 22 (restreint à vos IP), 80 et 443. Rien d'autre : PostgreSQL n'est pas exposé.
-- Les fichiers sont dans `deploy/` : `compose.prod.yaml`, `Caddyfile`, `backup.sh` et `restore.sh`.
+- [ ] `git checkout lot-c && git pull` puis `deploy/rehearse.sh`
+- [ ] Le script finit par « Répétition réussie » (12 contrôles : santé, en-têtes de sécurité,
+      `check --deploy`, lecture seule, sauvegarde…). Ouvre `https://localhost:8443`.
+- [ ] `deploy/rehearse.sh --stop` efface tout (conteneurs, volumes, secrets jetables).
 
-## Image
+Docker Compose 2.24 ou plus récent est requis (`docker compose version`). Port déjà pris :
+`REHEARSAL_HTTPS_PORT=9443 deploy/rehearse.sh`.
 
-La CI construit l'image pour `linux/amd64` et `linux/arm64`, sans la publier (`push: false`).
-Pour la production, au choix :
+Répétition faite le 11/12/2026 sur amd64 : 12/12 contrôles verts, activation du premier
+administrateur puis connexion jusqu'à la page de double authentification à travers Caddy,
+cookies `Secure`. Mémoire au repos : web 168 Mo, workers 58 Mo chacun, PostgreSQL 97 Mo,
+Caddy 15 Mo.
 
-1. Construire l'image sur l'instance elle-même : `docker build -t sirakoura:local .` (natif ARM64).
-2. Ou activer la publication vers un registre privé dans la CI. C'est un changement de sécurité,
-   à décider par Minara.
+## 1. Compte et machine — **Minara**
 
-`compose.prod.yaml` utilise `SIRAKOURA_IMAGE`, et par défaut `sirakoura:local`.
+- [ ] Créer le compte Oracle Cloud (carte bancaire demandée pour vérifier l'identité, même pour
+      l'offre gratuite).
+- [ ] Choisir la **région d'origine** avec soin : elle est définitive, et les ressources
+      gratuites n'existent que dans cette région.
+- [ ] Créer l'instance : Ubuntu 24.04, forme `VM.Standard.A1.Flex`. L'offre Always Free donne
+      **2 OCPU et 12 Go** au total depuis le 15/06/2026 (c'était 4 et 24). 1 OCPU / 6 Go suffit
+      largement à Sirakoura.
+- [ ] Coller ta clé SSH publique à la création. Noter l'adresse IP publique.
+- [ ] Dans la « Security List » du réseau : autoriser TCP 80 et 443 en entrée (22 y est déjà).
 
-## Secrets
+**À savoir — décision Minara :** Oracle peut récupérer une instance Always Free jugée inactive
+(sur 7 jours, CPU au 95e centile, réseau et mémoire sous 20 %). Sirakoura consomme peu, donc ce
+risque est réel. Deux options : accepter le risque (les sauvegardes permettent de remonter) ou
+passer le compte en « Pay As You Go » (les ressources gratuites le restent, mais tout
+dépassement serait facturé).
 
-Créez `/etc/sirakoura/.env` (propriétaire root, mode 600). Partez de `.env.example`, puis :
+## 2. Domaine — **Minara**
 
-| Variable | Valeur |
-|---|---|
-| `DJANGO_SECRET_KEY` | `python -c "import secrets; print(secrets.token_urlsafe(64))"` |
-| `DJANGO_ALLOWED_HOSTS` | le domaine réel |
-| `DJANGO_CSRF_TRUSTED_ORIGINS` | `https://<domaine>` |
-| `DJANGO_ADMIN_PATH` | un chemin difficile à deviner, terminé par `/` |
-| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | un mot de passe long, généré |
-| `SIRAKOURA_DOMAIN`, `ACME_EMAIL` | pour Caddy |
-| `SIRAKOURA_DEMO_MODE` | `false` |
-| `DEEPSEEK_API_KEY`, `SIRAKOURA_ALLOW_BILLABLE` | vides / `false` tant que Minara n'a pas autorisé d'appel facturable |
+- [ ] Choisir le domaine ou sous-domaine (ex. `sirakoura.<ton-domaine>`).
+- [ ] Créer un enregistrement DNS `A` vers l'IP publique de l'instance.
+- [ ] Vérifier : `dig +short <domaine>` renvoie l'IP.
 
-Ne mettez jamais ce fichier dans le dépôt, une capture ou un ticket.
-
-## Premier démarrage
+## 3. Préparer le serveur (commandes, 10 minutes)
 
 ```bash
-git clone <dépôt> /opt/sirakoura && cd /opt/sirakoura
-docker build -t sirakoura:local .
-docker compose -f deploy/compose.prod.yaml up -d          # la migration tourne d'abord
-docker compose -f deploy/compose.prod.yaml exec web python manage.py check --deploy
-docker compose -f deploy/compose.prod.yaml exec web python manage.py bootstrap_admin
-curl -fsS https://<domaine>/sante/
+ssh ubuntu@<IP>
+git clone https://github.com/Samson9344/Sirakoura.git /tmp/sirakoura
+sudo bash /tmp/sirakoura/deploy/setup-server.sh
 ```
 
-`bootstrap_admin` crée le premier administrateur. Celui-ci configure sa double authentification
-à la première connexion sur `/gestion/`.
+- [ ] Le script finit par « Serveur prêt ». Il installe les mises à jour de sécurité
+      automatiques, Docker, le pare-feu (22/80/443), fail2ban, coupe la connexion SSH par mot
+      de passe, ajoute 2 Go de swap, clone le dépôt dans `/opt/sirakoura` et planifie la
+      sauvegarde quotidienne (3 h 30).
+- [ ] **Avant de fermer ta session SSH**, ouvre-en une seconde pour vérifier que la connexion
+      par clé marche toujours.
+
+## 4. Secrets
+
+```bash
+sudo /opt/sirakoura/deploy/make-prod-env.sh
+```
+
+- [ ] Répondre : domaine et e-mail pour Let's Encrypt. Le fichier `/etc/sirakoura/.env` est créé
+      en mode 600, avec des secrets générés sur le serveur et jamais affichés. La veille réelle
+      gratuite y est configurée ; DeepSeek reste interdit.
+- [ ] Ne jamais copier ce fichier dans le dépôt, une capture ou un message.
+
+## 5. Premier démarrage
+
+```bash
+cd /opt/sirakoura
+sudo docker build -t sirakoura:local .                      # natif ARM64, 3 à 5 minutes
+sudo docker compose -f deploy/compose.prod.yaml up -d        # migration d'abord, puis le reste
+sudo docker compose -f deploy/compose.prod.yaml exec web python manage.py check --deploy
+sudo docker compose -f deploy/compose.prod.yaml exec web \
+  python manage.py bootstrap_admin <ton-email> --nom "<Ton nom>" --base-url https://<domaine>
+```
+
+- [ ] Ouvrir le lien d'activation, choisir le mot de passe, configurer la double
+      authentification.
+- [ ] Données réelles : `… exec web python manage.py import_reference_data`, puis relire et
+      publier les fiches depuis `/gestion/`.
+- [ ] Pas de `load_demo` en production.
+
+## 6. Contrôles après mise en ligne
+
+- [ ] `curl -fsS https://<domaine>/sante/` → `{"status": "ok"}`
+- [ ] `http://` redirige vers `https://`, certificat valide (cadenas).
+- [ ] `/gestion/` exige la connexion puis le code TOTP.
+- [ ] `sudo /opt/sirakoura/deploy/backup.sh` crée une archive dans `/var/backups/sirakoura`.
+- [ ] Veille : l'allumer dans `/gestion/veille/` quand tu le décides.
 
 ## Mise à jour
 
 ```bash
-cd /opt/sirakoura && git pull
-deploy/backup.sh                                          # toujours avant une migration
-docker build -t sirakoura:local .
-docker compose -f deploy/compose.prod.yaml up -d
+cd /opt/sirakoura && sudo git pull
+sudo deploy/backup.sh                                        # toujours avant une migration
+sudo docker build -t sirakoura:local .
+sudo docker compose -f deploy/compose.prod.yaml up -d
 ```
 
-Pour revenir en arrière : reprenez le commit précédent, reconstruisez l'image, puis lancez
-`deploy/restore.sh` si une migration a déjà modifié la base.
+Retour arrière : reprendre le commit précédent, reconstruire l'image, puis
+`sudo deploy/restore.sh <archive>` si une migration a déjà modifié la base.
 
-## Sauvegardes
+## Décisions qui restent à Minara
 
-Ajoutez une entrée cron sur l'hôte, une fois par jour :
+| Sujet | Défaut préparé |
+|---|---|
+| Compte OCI, région, carte | — |
+| Pay As You Go (évite la récupération d'instance inactive) | non |
+| Domaine | — |
+| Copie des sauvegardes hors de la machine | non (archives locales, 14 jours) |
+| Publication de l'image dans un registre | non (construite sur le serveur) |
+| Préchargement HSTS | non (HSTS actif un an, sans `preload`) |
+| Clé DeepSeek et appels facturables | non |
 
-```
-30 3 * * * /opt/sirakoura/deploy/backup.sh /var/backups/sirakoura >> /var/log/sirakoura-backup.log 2>&1
-```
+## Image
 
-Les archives restent sur l'instance, 14 jours par défaut. Une copie hors de la machine est
-recommandée. Elle suppose un stockage externe : c'est à Minara de décider.
-
-## Contrôles après déploiement
-
-- `https://<domaine>/sante/` répond 200.
-- Le certificat est valide et `http://` redirige vers `https://`.
-- Les en-têtes de sécurité sont présents (CSP, HSTS, X-Content-Type-Options, Referrer-Policy).
-- `/gestion/` exige la connexion puis le code TOTP.
-- La veille est éteinte (`/gestion/veille/`). L'allumer est une décision de Minara.
+La CI construit l'image pour `linux/amd64` et `linux/arm64` sans la publier. Sur le serveur,
+elle est construite sur place (natif ARM64). `compose.prod.yaml` utilise `SIRAKOURA_IMAGE`,
+`sirakoura:local` par défaut.

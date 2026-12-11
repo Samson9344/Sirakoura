@@ -108,6 +108,12 @@ docker compose exec web python manage.py veille --toutes
 - DeepSeek reste éteint : il exige une clé, `SIRAKOURA_ALLOW_BILLABLE=true` et l'option dans
   les paramètres de veille.
 
+## Mise en ligne
+
+`deploy/rehearse.sh` répète la production sur ton poste (même image, Caddy, réglages de
+production) et vérifie 12 points. Le pas-à-pas OCI à cocher est dans
+[docs/DEPLOYMENT_OCI.md](docs/DEPLOYMENT_OCI.md).
+
 ## Vérifier
 
 ```bash

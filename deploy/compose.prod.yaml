@@ -1,11 +1,13 @@
 # Production sur une instance OCI Ampere (ARM64). NON EXÉCUTÉ pendant la phase locale.
 # Usage : docker compose -f deploy/compose.prod.yaml up -d
+# Répétition sur un poste local : deploy/rehearse.sh (même fichier + compose.rehearsal.yaml).
 x-app: &app
   image: ${SIRAKOURA_IMAGE:-sirakoura:local}
-  env_file: /etc/sirakoura/.env
+  env_file: ${SIRAKOURA_ENV_FILE:-/etc/sirakoura/.env}
   environment:
     DJANGO_SETTINGS_MODULE: config.settings.prod
     POSTGRES_HOST: db
+    PRIVATE_STORAGE_ROOT: /app/private  # seul dossier inscriptible (volume), le reste est en lecture seule
   restart: unless-stopped
   read_only: true
   tmpfs: ["/tmp"]
@@ -46,7 +48,7 @@ services:
 
   db:
     image: postgres:17
-    env_file: /etc/sirakoura/.env
+    env_file: ${SIRAKOURA_ENV_FILE:-/etc/sirakoura/.env}
     command: postgres -c shared_buffers=256MB -c max_connections=40 -c work_mem=8MB
     volumes: ["pgdata:/var/lib/postgresql/data"]
     healthcheck:
@@ -59,7 +61,7 @@ services:
   caddy:
     image: caddy:2
     ports: ["80:80", "443:443", "443:443/udp"]
-    env_file: /etc/sirakoura/.env
+    env_file: ${SIRAKOURA_ENV_FILE:-/etc/sirakoura/.env}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
