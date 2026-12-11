@@ -157,16 +157,24 @@ class Campaign(models.Model):
     label = models.CharField(
         "libellé", max_length=60, unique=True, help_text="Par exemple « 2026-2027 »."
     )
-    year = models.PositiveSmallIntegerField("année de rentrée", unique=True)
+    year = models.PositiveSmallIntegerField("année de rentrée")
     is_archived = models.BooleanField(
         "historique",
         default=False,
         help_text="Une campagne historique n'apparaît plus dans le catalogue courant.",
     )
+    is_demo = models.BooleanField(
+        "campagne de démonstration",
+        default=False,
+        help_text="Les campagnes fictives ne partagent jamais l'année d'une campagne réelle.",
+    )
 
     class Meta:
         ordering = ["-year"]
         verbose_name = "campagne"
+        constraints = [
+            models.UniqueConstraint(fields=["year", "is_demo"], name="campaign_year_demo"),
+        ]
 
     def __str__(self):
         return self.label

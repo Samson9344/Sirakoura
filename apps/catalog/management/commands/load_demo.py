@@ -140,10 +140,12 @@ class Command(BaseCommand):
                 )[0]
         current, _ = Campaign.objects.get_or_create(
             year=today.year + (1 if today.month >= 9 else 0),
+            is_demo=True,
             defaults={"label": f"Campagne {today.year}-{today.year + 1} (démo)"},
         )
         past, _ = Campaign.objects.get_or_create(
             year=current.year - 1,
+            is_demo=True,
             defaults={
                 "label": f"Campagne {current.year - 2}-{current.year - 1} (démo)",
                 "is_archived": True,

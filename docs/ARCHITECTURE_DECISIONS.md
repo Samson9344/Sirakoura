@@ -30,3 +30,6 @@ Chaque décision indique si elle a été validée par Minara ou prise par défau
 | 24 | Le contrôle de rôle passe avant le contrôle de méthode HTTP : une personne non autorisée reçoit 403, jamais 405 | Par défaut |
 | 25 | États « passé », « atténué », « clos » rendus par la couleur et le style (barré, pointillés), jamais par l'opacité, pour garder un contraste AA | Par défaut |
 | 26 | Production : Caddy en frontal (TLS automatique), conteneurs en lecture seule sans capacités, sauvegardes pg_dump locales avec rotation | Préparé, non exécuté |
+| 27 | Données réelles importées « en vérification », dates « à vérifier » avec extrait de l'avis ; publication par un humain uniquement | Par défaut, conforme au cahier |
+| 28 | Sites agrégateurs (orientation, emploi public…) : pistes de découverte seulement, jamais une source | Par défaut |
+| 29 | Campagnes de démonstration distinctes des campagnes réelles (`Campaign.is_demo`), pour qu'elles puissent partager une année | Par défaut |

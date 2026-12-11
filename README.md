@@ -46,6 +46,20 @@ SIRAKOURA_DEMO_MODE=true uv run python manage.py load_demo
 Charge 6 établissements **fictifs** (marqués « Fictif », drapeau `is_demo`) avec des dates
 relatives à aujourd'hui. Refusé hors mode démonstration.
 
+## Données réelles (sources officielles)
+
+```bash
+uv run python manage.py import_reference_data
+```
+
+Importe les admissions parallèles 2026-2027 relevées sur les sites officiels des établissements
+(`apps/catalog/reference_data/admissions_2026_2027.py`). Le fichier compte 19 établissements,
+13 opportunités et 49 dates, avec 23 pages officielles à surveiller et 28 pistes. Chaque date et
+chaque champ cite l'avis d'origine avec un extrait, au statut « à vérifier ». Rien n'est publié :
+l'équipe confirme sur la source, puis publie depuis `/gestion/`. Les sites agrégateurs ne sont
+jamais des sources, seulement des pistes de découverte. La commande est idempotente et ne
+touche jamais une fiche déjà publiée.
+
 ## Vérifier
 
 ```bash
