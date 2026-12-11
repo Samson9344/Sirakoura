@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load carnet %}
+{% block title %}Catalogue{% endblock %}
+{% block content %}
+<header class="stack">
+  <p class="eyebrow">Catalogue</p>
+  <h1>Opportunités d'admission</h1>
+  <p class="muted">Ces filtres servent à chercher dans le catalogue. Ils ne modifient pas le calendrier.</p>
+</header>
+<div class="catalogue">
+  <form class="filters" method="get" aria-label="Filtres">
+    <div class="field"><label class="field__label" for="f-q">Recherche</label><input class="field__input" id="f-q" type="search" name="q" value="{{ active.q|default:'' }}" placeholder="École, formation…"></div>
+    {% for f in filters %}
+    <div class="field"><label class="field__label" for="f-{{ f.key }}">{{ f.label }}</label>
+      <select class="field__input" id="f-{{ f.key }}" name="{{ f.key }}">
+        <option value="">Tous</option>
+        {% for value, label in f.choices %}<option value="{{ value }}"{% if active|get:f.key == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select></div>
+    {% endfor %}
+    <div class="cluster"><button class="btn btn--primary" type="submit">Filtrer</button>{% if active %}<a class="btn btn--ghost" href="{% url 'catalog:catalogue' %}">Effacer</a>{% endif %}</div>
+  </form>
+  <div class="stack">
+    <p class="muted" role="status">{{ page.paginator.count }} opportunité{{ page.paginator.count|pluralize }}{% if active %} correspondant aux filtres{% endif %}</p>
+    {% if active %}<ul class="cluster chips-active" aria-label="Filtres actifs">{% for f in filters %}{% if active|get:f.key %}<li><a class="filter-pill" href="{% query_without f.key %}">{{ f.label }} <span aria-hidden="true">×</span><span class="visually-hidden"> (retirer)</span></a></li>{% endif %}{% endfor %}</ul>{% endif %}
+    {% if cards %}<div class="card-grid">{% for opp, state in cards %}{% include "partials/opportunity_card.html" %}{% endfor %}</div>
+    {% if page.has_other_pages %}<nav class="cluster" aria-label="Pagination">
+      {% if page.has_previous %}<a class="btn btn--ghost" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page.previous_page_number }}">Précédent</a>{% endif %}
+      <span class="muted">Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a class="btn btn--ghost" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page.next_page_number }}">Suivant</a>{% endif %}
+    </nav>{% endif %}
+    {% else %}<div class="empty"><p class="empty__title">Aucun résultat.</p><p class="muted">Essayez de retirer un filtre. Les campagnes passées sont dans <a href="{% url 'catalog:history' %}">l'historique</a>.</p></div>{% endif %}
+  </div>
+</div>
+{% endblock %}

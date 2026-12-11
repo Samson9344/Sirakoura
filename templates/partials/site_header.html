@@ -2,8 +2,9 @@
   <div class="container site-header__inner">
     <a class="brand" href="{% url 'core:home' %}">{% include "partials/logo.html" %}<span class="brand__name">SIRAKOURA</span></a>
     <nav class="nav" aria-label="Navigation principale">
-      {% url 'core:home' as home_url %}
-      <a href="{{ home_url }}"{% if request.path == home_url %} aria-current="page"{% endif %}>Calendrier</a>
+      {% url 'catalog:calendar' as cal_url %}{% url 'catalog:catalogue' as cat_url %}
+      <a href="{{ cal_url }}"{% if request.path == cal_url or request.path == "/" %} aria-current="page"{% endif %}>Calendrier</a>
+      <a href="{{ cat_url }}"{% if request.path|slice:":11" == "/catalogue/" or request.path|slice:":14" == "/opportunites/" %} aria-current="page"{% endif %}>Catalogue</a>
       {% if user.is_authenticated %}
         {% if user.is_staff %}<a href="{% url 'backoffice:dashboard' %}">Gestion</a>{% endif %}
         {% url 'accounts:space' as space_url %}

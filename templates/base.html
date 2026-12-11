@@ -7,6 +7,9 @@
   <meta name="description" content="{{ SITE_TAGLINE }}">
   <meta name="theme-color" content="#173A2E">
   <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{% static 'icons/pwa/apple-touch-icon.png' %}">
+  <link rel="manifest" href="{% url 'core:manifest' %}">
+  <script src="{% static 'js/app.js' %}" defer></script>
   <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
   <link rel="stylesheet" href="{% static 'css/base.css' %}">

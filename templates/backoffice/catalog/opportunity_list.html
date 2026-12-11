@@ -1,0 +1,20 @@
+{% extends "backoffice/base.html" %}
+{% block title %}Catalogue{% endblock %}
+{% block content %}
+<header class="cluster cluster--between">
+  <div class="stack"><p class="eyebrow">Gestion</p><h1>Opportunités</h1></div>
+  <div class="cluster"><a class="btn btn--primary" href="{% url 'backoffice:opportunity_create' %}">Nouvelle opportunité</a>
+  <a class="btn btn--ghost" href="{% url 'backoffice:institution_list' %}">Établissements</a><a class="btn btn--ghost" href="{% url 'backoffice:program_list' %}">Formations</a></div>
+</header>
+<nav class="tabs" aria-label="Statut">{% for value, label in tabs %}<a href="?statut={{ value }}"{% if status == value %} aria-current="page"{% endif %}>{{ label }}{% if value %} <span class="muted">{{ counts|get:value|default:0 }}</span>{% endif %}</a>{% endfor %}</nav>
+{% if page.object_list %}
+<div class="table-wrap"><table class="table">
+  <thead><tr><th scope="col">Intitulé officiel</th><th scope="col">Établissement</th><th scope="col">Campagne</th><th scope="col">Statut</th><th scope="col">Vérifiée le</th></tr></thead>
+  <tbody>{% for o in page.object_list %}<tr>
+    <td><a href="{% url 'backoffice:opportunity_detail' o.pk %}">{{ o.official_title }}</a></td>
+    <td>{{ o.program.institution.short_name }}{% if o.program.institution.is_demo %} <span class="badge badge--warn">Fictif</span>{% endif %}</td>
+    <td>{{ o.campaign }}</td><td>{% include "backoffice/catalog/_pub_badge.html" with s=o.status %}</td>
+    <td>{{ o.last_verified_at|date:"d/m/Y"|default:"—" }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<div class="empty"><p class="empty__title">Aucune opportunité.</p></div>{% endif %}
+{% endblock %}

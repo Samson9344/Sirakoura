@@ -32,6 +32,13 @@ Boutons (`btn--primary|secondary|ghost|danger`), champs (`field`, erreurs, aide)
 messages, tableaux, onglets, mise en page d'authentification et de gestion, icônes en sprite SVG
 (`static/icons/sprite.svg`).
 
+## Composants du lot C
+
+Puce d'événement (`chip cat--*`, états expiré et sélectionné), grille du calendrier, agenda mobile,
+panneau d'événement, carte d'opportunité (atténuée si clôturée ou historique), pastille de filtre
+retirable, ligne de temps de la fiche, badges de provenance (`partials/prov_badge.html`), extrait
+justificatif, badges de publication côté gestion.
+
 ## Accessibilité
 
 Lien d'évitement, focus visible terracotta, cibles d'au moins 44 px, `aria-current` sur la

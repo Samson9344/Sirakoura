@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load carnet %}
+{% block title %}Campagnes passées{% endblock %}
+{% block content %}
+<header class="stack">
+  <p class="eyebrow"><a href="{% url 'catalog:catalogue' %}">Catalogue</a></p>
+  <h1>Campagnes passées</h1>
+  <p class="muted">Ces opportunités sont clôturées. Leurs dates ne valent pas pour une nouvelle campagne.</p>
+</header>
+{% if cards %}<div class="card-grid">{% for opp, state in cards %}{% include "partials/opportunity_card.html" %}{% endfor %}</div>
+{% if page.has_other_pages %}<nav class="cluster" aria-label="Pagination">
+  {% if page.has_previous %}<a class="btn btn--ghost" href="?page={{ page.previous_page_number }}">Précédent</a>{% endif %}
+  <span class="muted">Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="btn btn--ghost" href="?page={{ page.next_page_number }}">Suivant</a>{% endif %}
+</nav>{% endif %}
+{% else %}<div class="empty"><p class="empty__title">Aucune campagne archivée.</p></div>{% endif %}
+{% endblock %}

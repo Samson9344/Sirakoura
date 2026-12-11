@@ -16,3 +16,8 @@ Chaque décision indique si elle a été validée par Minara ou prise par défau
 | 10 | Dépôt dédié `sirakoura`, isolé des autres applications Minara | Par défaut, confirmé par SK |
 | 11 | File de tâches dans PostgreSQL (pas de Redis) pour tenir sur une petite instance ARM | Validée avec la stack |
 | 12 | Le lien émis est gardé en session le temps d'un affichage, puis retiré | Par défaut |
+| 13 | Panneau d'événement rendu côté serveur (`?evenement=`), sans JavaScript requis ; HTMX viendra seulement si un besoin d'interactivité le justifie | Par défaut |
+| 14 | Mobile : agenda par jour à la place de la grille, navigation principale en barre basse | Par défaut |
+| 15 | Service worker sans cache des pages : jamais d'échéance périmée affichée hors ligne | Par défaut, conforme au cahier |
+| 16 | Niveaux acceptés stockés en liste d'entiers (JSON) ; diplômes et spécialités en relations vers des référentiels administrables | Par défaut |
+| 17 | Un intervalle de dates n'est montré qu'à ses extrémités dans la grille, pour ne pas la saturer | Par défaut |

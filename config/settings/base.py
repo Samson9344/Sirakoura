@@ -27,6 +27,8 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.audit",
     "apps.backoffice",
+    "apps.catalog",
+    "apps.provenance",
 ]
 
 MIDDLEWARE = [
@@ -54,6 +56,7 @@ TEMPLATES = [
         "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
+            "builtins": ["apps.catalog.templatetags.carnet"],
             "context_processors": [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",

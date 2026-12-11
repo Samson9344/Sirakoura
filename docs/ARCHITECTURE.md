@@ -20,7 +20,22 @@ En production, Caddy termine TLS devant `web` (documenté au lot F, non exécut�
 | `apps.audit` | `AuditEvent` : qui a fait quoi, sur quoi, empreinte d'IP non réversible |
 | `apps.backoffice` | `/gestion/` : tableau de bord, comptes, double authentification |
 
-Lots suivants : `catalog` (C), `students` (D), `watch` (E).
+| `apps.catalog` | Référentiels, établissements, formations, campagnes, opportunités, événements ; filtres, calendrier, expiration |
+| `apps.provenance` | `SourceRecord`, `FieldProvenance` (statut par champ : vérifié, à vérifier, contradictoire, non communiqué, non applicable, expiré) |
+
+Lots suivants : `students` (D), `monitoring` (E).
+
+## Règles du catalogue
+
+- Public = opportunité **publiée** d'une campagne non archivée. Brouillon et vérification renvoient 404.
+- Publication impossible sans au moins une source ; une date ou un champ « vérifié » doit citer sa source (contrôlé dans les formulaires et par contrainte en base pour la provenance).
+- Champs critiques listés une seule fois dans `apps/catalog/rules.py`.
+- Tâche quotidienne `expire_past_events` (00 h 05) : événements passés marqués expirés, opportunités terminées expirées. Rien n'est recopié d'une campagne à l'autre.
+- Les filtres du catalogue n'agissent jamais sur le calendrier.
+
+## PWA
+
+Manifest `/manifest.webmanifest`, service worker `/sw.js` (portée `/`). Les pages ne sont jamais servies depuis le cache : réseau d'abord, sinon page `/hors-ligne/` qui le dit. Seuls les fichiers statiques sont pré-cachés.
 
 ## Réglages
 

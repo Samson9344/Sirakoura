@@ -1,0 +1,45 @@
+{% load carnet %}
+<section class="cal" aria-labelledby="titre-calendrier">
+  <header class="cal__head">
+    <h2 id="titre-calendrier" class="cal__title">Calendrier · <span class="cal__month">{{ cal.label }}</span></h2>
+    <nav class="cluster" aria-label="Changer de mois">
+      <a class="btn btn--ghost btn--sm" href="?mois={{ cal.prev }}" rel="nofollow">← <span class="visually-hidden">Mois précédent</span></a>
+      <a class="btn btn--ghost btn--sm" href="?">Aujourd'hui</a>
+      <a class="btn btn--ghost btn--sm" href="?mois={{ cal.next }}" rel="nofollow"><span class="visually-hidden">Mois suivant</span> →</a>
+    </nav>
+  </header>
+  <ul class="legend" aria-label="Catégories">
+    {% for value, label in categories %}<li class="legend__item cat--{{ value }}">{% include "partials/icon.html" with name=category_meta|get:value|get:"icon" %}{{ label }}</li>{% endfor %}
+  </ul>
+  <div class="cal__body{% if selected_event %} cal__body--panel{% endif %}">
+    <table class="cal__grid">
+      <thead><tr>{% for d in cal.weekdays %}<th scope="col">{{ d }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for week in cal.weeks %}<tr>{% for day in week %}
+        <td class="cal__day{% if not day.in_month %} cal__day--out{% endif %}{% if day.is_today %} cal__day--today{% endif %}">
+          <span class="cal__num"{% if day.is_today %} aria-current="date"{% endif %}>{{ day.date.day }}</span>
+          {% for e in day.events %}
+            <a class="chip cat--{{ e.category }}{% if e.is_expired %} chip--expired{% endif %}{% if selected_event.pk == e.pk %} chip--selected{% endif %}" href="?mois={{ cal.current }}&evenement={{ e.pk }}#panneau" title="{{ e.title }}">
+              {% include "partials/icon.html" with name=category_meta|get:e.category|get:"icon" %}<span>{{ e.opportunity.program.institution.short_name }} · {{ e.title }}</span>
+            </a>
+          {% endfor %}
+        </td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table>
+    <ol class="agenda" aria-label="Échéances du mois">
+      {% for day in cal.agenda %}<li class="agenda__day"><p class="agenda__date">{{ day.date|date:"l j F" }}</p>
+        {% for e in day.events %}<a class="chip cat--{{ e.category }}{% if e.is_expired %} chip--expired{% endif %}" href="?mois={{ cal.current }}&evenement={{ e.pk }}#panneau">{% include "partials/icon.html" with name=category_meta|get:e.category|get:"icon" %}<span>{{ e.opportunity.program.institution.short_name }} · {{ e.title }}</span></a>{% endfor %}
+      </li>{% empty %}<li class="empty"><p class="empty__title">Aucune échéance publiée ce mois-ci.</p><p class="muted">Seules les dates vérifiées et publiées par l'équipe apparaissent ici.</p></li>{% endfor %}
+    </ol>
+    {% if selected_event %}{% with e=selected_event %}
+    <aside class="event-panel" id="panneau" aria-labelledby="titre-evenement">
+      <p class="badge cat-badge cat--{{ e.category }}">{% include "partials/icon.html" with name=category_meta|get:e.category|get:"icon" %}{{ e.get_category_display }}</p>
+      <h3 id="titre-evenement">{{ e.title }}</h3>
+      <p class="event-panel__date">{% if e.end %}Du {{ e.start|date:"j F Y" }} au {{ e.end|date:"j F Y" }}{% else %}{{ e.start|date:"l j F Y" }}{% endif %}{% if e.at_time %} à {{ e.at_time|time:"H\hi" }}{% endif %}</p>
+      {% if e.is_expired %}<p class="badge badge--expired">Date passée</p>{% endif %}
+      <p><strong>{{ e.opportunity.official_title }}</strong><br><span class="muted">{{ e.opportunity.program.institution.name }} · {{ e.opportunity.campaign }}</span></p>
+      {% if e.details %}<p>{{ e.details|linebreaksbr }}</p>{% endif %}
+      <p class="muted small">{% if e.validation == "verified" %}Date vérifiée{% else %}Date à vérifier{% endif %}{% if e.source %} · <a href="{{ e.source.url }}" rel="noopener noreferrer" target="_blank">source</a>{% endif %}</p>
+      <div class="cluster"><a class="btn btn--primary" href="{{ e.opportunity.get_absolute_url }}">Voir la fiche</a><a class="btn btn--ghost" href="?mois={{ cal.current }}">Fermer</a></div>
+    </aside>
+    {% endwith %}{% endif %}
+  </div>
+</section>

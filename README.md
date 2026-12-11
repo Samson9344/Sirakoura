@@ -37,6 +37,15 @@ uv run python manage.py runserver
 d'activation à usage unique (72 h). Ouvrez-le, choisissez un mot de passe, puis configurez la
 double authentification demandée à l'entrée de `/gestion/`.
 
+## Données de démonstration
+
+```bash
+SIRAKOURA_DEMO_MODE=true uv run python manage.py load_demo
+```
+
+Charge 6 établissements **fictifs** (marqués « Fictif », drapeau `is_demo`) avec des dates
+relatives à aujourd'hui. Refusé hors mode démonstration.
+
 ## Vérifier
 
 ```bash
@@ -50,7 +59,11 @@ Les tests n'utilisent que des données synthétiques (`@exemple.test`).
 
 | Adresse | Rôle |
 |---|---|
-| `/` | Accueil public (calendrier puis opportunités, lot C) |
+| `/` | Accueil public : calendrier d'abord, puis opportunités |
+| `/calendrier/` | Calendrier mensuel, panneau `?evenement=` partageable |
+| `/catalogue/` | Catalogue, 9 filtres combinables dans l'URL |
+| `/catalogue/historique/` | Campagnes passées |
+| `/opportunites/<slug>-<année>/` | Fiche détaillée |
 | `/connexion/` | Connexion étudiants et équipe |
 | `/activation/<jeton>/` | Choix du mot de passe depuis un lien unique |
 | `/mon-espace/` | Espace étudiant |
@@ -69,7 +82,7 @@ Les tests n'utilisent que des données synthétiques (`@exemple.test`).
 | Lot | Contenu | État |
 |---|---|---|
 | B | Socle : configuration, comptes, rôles, double authentification, audit, journaux, gabarits | ✅ |
-| C | Catalogue, calendrier public, PWA | à venir |
+| C | Catalogue, calendrier public, fiche sourcée, saisie dans /gestion/, PWA | ✅ |
 | D | Espace étudiant : profil, pertinence, favoris, retours | à venir |
 | E | Veille des sources et propositions de mise à jour | à venir |
 | F | Stabilisation, ARM64, documentation OCI | à venir |
