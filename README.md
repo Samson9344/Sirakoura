@@ -25,7 +25,9 @@ docker compose exec web python manage.py load_demo              # données ficti
 docker compose exec web python manage.py import_reference_data  # admissions réelles à vérifier
 ```
 
-L'application répond sur http://localhost:8000. `.env` n'est jamais commité ; `.env.example`
+L'application répond sur http://localhost:8000. Pour un autre port, réglez `SIRAKOURA_PORT` dans `.env`
+(sans toucher `compose.yaml`) et ajoutez `--base-url http://localhost:<port>` aux commandes qui
+affichent un lien (`bootstrap_admin`, `issue_link`). `.env` n'est jamais commité ; `.env.example`
 (fichier caché, visible avec `ls -a`) liste toutes les variables avec des valeurs fictives.
 Pour repartir de zéro : `docker compose down -v` (supprime aussi la base locale).
 

@@ -13,7 +13,7 @@ services:
   web:
     <<: *app
     command: sh -c "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"
-    ports: ["127.0.0.1:8000:8000"]
+    ports: ["127.0.0.1:${SIRAKOURA_PORT:-8000}:8000"]
     volumes: [".:/app"]
     mem_limit: 768m
 
