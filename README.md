@@ -15,13 +15,19 @@ sur PostgreSQL) · HTMX + Alpine · CSS « Carnet » écrit à la main · uv · 
 
 ## Démarrer en local
 
-### Avec Docker (recommandé, WSL2 sous Windows)
+### Avec Docker (Linux, macOS, ou WSL2 sous Windows)
 
 ```bash
-cp .env.example .env          # puis remplacez les valeurs fictives
-docker compose up --build
+./scripts/init-env.sh                         # crée .env (clé et mot de passe aléatoires)
+docker compose up --build -d                  # web, 2 workers, PostgreSQL ; migrations auto
 docker compose exec web python manage.py bootstrap_admin vous@exemple.ma --nom "Votre nom"
+docker compose exec web python manage.py load_demo              # données fictives (facultatif)
+docker compose exec web python manage.py import_reference_data  # admissions réelles à vérifier
 ```
+
+L'application répond sur http://localhost:8000. `.env` n'est jamais commité ; `.env.example`
+(fichier caché, visible avec `ls -a`) liste toutes les variables avec des valeurs fictives.
+Pour repartir de zéro : `docker compose down -v` (supprime aussi la base locale).
 
 ### Sans Docker
 
