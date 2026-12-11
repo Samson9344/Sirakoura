@@ -1,0 +1,18 @@
+{% extends "accounts/auth_base.html" %}
+{% block title %}Configurer la double authentification{% endblock %}
+{% block aside_title %}Une protection de plus pour l'équipe.{% endblock %}
+{% block aside_text %}L'espace de gestion exige un code à usage unique, généré par une application d'authentification sur votre téléphone.{% endblock %}
+{% block content %}
+<h2>Configurer la double authentification</h2>
+<ol class="steps">
+  <li>Ouvrez votre application d'authentification (Aegis, Google Authenticator, Microsoft Authenticator…).</li>
+  <li>Scannez ce code.</li>
+  <li>Saisissez le code à 6 chiffres qu'elle affiche.</li>
+</ol>
+<div class="qr">{{ qr }}</div>
+<form method="post" class="stack" novalidate>
+  {% csrf_token %}
+  {% include "partials/field.html" with field=form.token %}
+  <button class="btn btn--primary btn--block" type="submit">Activer</button>
+</form>
+{% endblock %}

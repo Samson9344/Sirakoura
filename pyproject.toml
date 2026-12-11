@@ -1,0 +1,45 @@
+[project]
+name = "sirakoura"
+version = "0.1.0"
+description = "Sirakoura by Minara — PWA d'information et d'orientation sur les admissions parallèles au Maroc"
+requires-python = ">=3.13"
+dependencies = [
+  "django>=6.1,<6.2",
+  "psycopg[binary]>=3.2",
+  "procrastinate[django]>=3.12,<4",
+  "argon2-cffi>=23.1",
+  "django-otp>=1.8,<2",
+  "qrcode>=8.2",
+  "django-axes>=9.1,<10",
+  "gunicorn>=23",
+  "whitenoise>=6.9",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "pytest-django>=4.11",
+  "factory-boy>=3.3",
+  "ruff>=0.12",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+python_files = ["test_*.py"]
+testpaths = ["tests", "apps"]
+addopts = "-q --strict-markers"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = ["**/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "DJ", "S"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106"]

@@ -1,0 +1,15 @@
+{% extends "backoffice/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="narrow stack">
+  <p class="eyebrow"><a href="{% url 'backoffice:account_list' %}">Comptes</a></p>
+  <h1>{{ title }}</h1>
+  <p class="muted">Aucun e-mail n'est envoyé. Après la création, un lien d'activation personnel s'affiche une seule fois : copiez-le et transmettez-le vous-même.</p>
+  <form method="post" class="stack" novalidate>
+    {% csrf_token %}
+    {% include "partials/form_errors.html" %}
+    {% for field in form %}{% include "partials/field.html" %}{% endfor %}
+    <div class="cluster"><button class="btn btn--primary" type="submit">Créer le compte</button><a class="btn btn--ghost" href="{% url 'backoffice:account_list' %}">Annuler</a></div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="bo">
+  <nav class="bo__nav" aria-label="Gestion">
+    <a class="brand brand--inverse bo__brand" href="{% url 'core:home' %}">{% include "partials/logo.html" with fill="#F6F1E7" ink="#173A2E" size=36 %}<span class="brand__name">SIRAKOURA</span></a>
+    {% url 'backoffice:dashboard' as dash_url %}{% url 'backoffice:account_list' as accounts_url %}
+    <a href="{{ dash_url }}"{% if request.path == dash_url %} aria-current="page"{% endif %}>{% include "partials/icon.html" with name="home" %}Tableau de bord</a>
+    <a href="{{ accounts_url }}"{% if request.path|slice:":19" == accounts_url|slice:":19" and request.path != dash_url %} aria-current="page"{% endif %}>{% include "partials/icon.html" with name="users" %}Comptes</a>
+    <span class="bo__soon">{% include "partials/icon.html" with name="book" %}Catalogue <small>(lot C)</small></span>
+    <span class="bo__soon">{% include "partials/icon.html" with name="radar" %}Veille <small>(lot E)</small></span>
+    <div class="bo__spacer"></div>
+    <p class="bo__who">{{ user.full_name|default:user.email }}<br><small>{% if user.is_team_admin %}Administrateur{% else %}Éditeur{% endif %}</small></p>
+    {% if user.is_verified %}<form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="btn btn--ghost btn--inverse btn--block" type="submit">Se déconnecter</button></form>{% endif %}
+  </nav>
+  <main id="contenu" class="bo__main">
+    {% include "partials/messages.html" %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "backoffice/base.html" %}
+{% block title %}{{ account.full_name|default:account.email }}{% endblock %}
+{% block content %}
+<header class="stack">
+  <p class="eyebrow"><a href="{% url 'backoffice:account_list' %}{% if account.is_staff %}?type=equipe{% endif %}">Comptes</a></p>
+  <div class="cluster"><h1>{{ account.full_name|default:account.email }}</h1>{% include "backoffice/_status_badge.html" %}</div>
+  <p class="muted">{{ account.email }} · {% if account.is_staff %}Équipe{% else %}Étudiant{% endif %} · créé le {{ account.date_joined|date:"d/m/Y" }}</p>
+</header>
+{% if issued %}
+<section class="panel stack" aria-labelledby="titre-lien">
+  <h2 id="titre-lien">Lien à transmettre</h2>
+  <p>Ce lien ne sera plus affiché. Copiez-le maintenant et transmettez-le à la personne par un canal de confiance. Il expire le {{ issued.expires|slice:":10" }} et ne sert qu'une fois.</p>
+  <p class="secret-link" id="lien-secret">{{ issued.url }}</p>
+</section>
+{% endif %}
+<div class="grid-2">
+  <section class="card stack">
+    <h2>État du compte</h2>
+    {% if account == user %}<p class="muted">Vous ne pouvez pas modifier l'état de votre propre compte.</p>{% else %}
+    <form method="post" action="{% url 'backoffice:account_status' account.pk %}" class="stack">
+      {% csrf_token %}{% include "partials/field.html" with field=status_form.status %}
+      <button class="btn btn--secondary" type="submit">Mettre à jour</button>
+    </form>{% endif %}
+  </section>
+  <section class="card stack">
+    <h2>{% if never_activated %}Lien d'activation{% else %}Réinitialiser le mot de passe{% endif %}</h2>
+    <p class="muted">Générer un nouveau lien rend tous les liens précédents inutilisables.</p>
+    <form method="post" action="{% url 'backoffice:account_issue_link' account.pk %}">{% csrf_token %}<button class="btn btn--secondary" type="submit">Générer un nouveau lien</button></form>
+  </section>
+</div>
+<section class="stack">
+  <h2>Historique</h2>
+  {% if events %}<div class="table-wrap"><table class="table">
+    <thead><tr><th scope="col">Date</th><th scope="col">Action</th><th scope="col">Par</th></tr></thead>
+    <tbody>{% for e in events %}<tr><td>{{ e.created_at|date:"d/m/Y H:i" }}</td><td>{{ e.action }}</td><td>{{ e.actor.email|default:"—" }}</td></tr>{% endfor %}</tbody>
+  </table></div>{% else %}<p class="muted">Aucun événement.</p>{% endif %}
+</section>
+{% endblock %}

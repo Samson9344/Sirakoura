@@ -1,0 +1,19 @@
+{% extends "backoffice/base.html" %}
+{% block title %}Tableau de bord{% endblock %}
+{% block content %}
+<header class="stack"><p class="eyebrow">Gestion</p><h1>Tableau de bord</h1></header>
+<section class="kpis" aria-label="Comptes étudiants">
+  <div class="card"><p class="muted">Étudiants actifs</p><p class="kpi__value">{{ stats.students_active }}</p></div>
+  <div class="card"><p class="muted">Jamais activés</p><p class="kpi__value">{{ stats.students_never_activated }}</p></div>
+  <div class="card"><p class="muted">Suspendus</p><p class="kpi__value">{{ stats.students_suspended }}</p></div>
+</section>
+<section class="stack">
+  <div class="cluster cluster--between"><h2>Activité récente</h2><a class="btn btn--secondary" href="{% url 'backoffice:student_create' %}">Nouveau compte étudiant</a></div>
+  {% if recent_events %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th scope="col">Date</th><th scope="col">Action</th><th scope="col">Par</th><th scope="col">Objet</th></tr></thead>
+    <tbody>{% for e in recent_events %}<tr><td>{{ e.created_at|date:"d/m/Y H:i" }}</td><td>{{ e.action }}</td><td>{{ e.actor.email|default:"—" }}</td><td>{{ e.target_label|default:"—" }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<div class="empty"><p class="empty__title">Aucune activité pour l'instant.</p></div>{% endif %}
+</section>
+{% endblock %}

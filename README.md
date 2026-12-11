@@ -1,0 +1,75 @@
+# Sirakoura
+
+Application web progressive (PWA) de Minara pour suivre les admissions parallèles au Maroc :
+calendrier des échéances, catalogue des écoles et formations, espace étudiant, veille des
+sources officielles. Chaque information publiée cite sa source.
+
+> Phase actuelle : développement **local** uniquement. Aucune ressource cloud, aucun achat,
+> aucun appel facturable. Les fournisseurs externes (recherche, DeepSeek) sont remplacés par
+> des adaptateurs factices tant qu'aucune clé n'est fournie et autorisée par Minara.
+
+## Stack
+
+Django 6.1 · Python 3.13 · PostgreSQL 17 (16 accepté en local) · Procrastinate (file de tâches
+sur PostgreSQL) · HTMX + Alpine · CSS « Carnet » écrit à la main · uv · Docker multi-arch.
+
+## Démarrer en local
+
+### Avec Docker (recommandé, WSL2 sous Windows)
+
+```bash
+cp .env.example .env          # puis remplacez les valeurs fictives
+docker compose up --build
+docker compose exec web python manage.py bootstrap_admin vous@exemple.ma --nom "Votre nom"
+```
+
+### Sans Docker
+
+```bash
+uv sync
+cp .env.example .env          # POSTGRES_HOST=localhost, base PostgreSQL existante
+uv run python manage.py migrate
+uv run python manage.py bootstrap_admin vous@exemple.ma --nom "Votre nom"
+uv run python manage.py runserver
+```
+
+`bootstrap_admin` crée le premier administrateur **sans mot de passe** et affiche un lien
+d'activation à usage unique (72 h). Ouvrez-le, choisissez un mot de passe, puis configurez la
+double authentification demandée à l'entrée de `/gestion/`.
+
+## Vérifier
+
+```bash
+uv run ruff check . && uv run ruff format --check .
+POSTGRES_PASSWORD=... uv run pytest -q
+```
+
+Les tests n'utilisent que des données synthétiques (`@exemple.test`).
+
+## Adresses
+
+| Adresse | Rôle |
+|---|---|
+| `/` | Accueil public (calendrier puis opportunités, lot C) |
+| `/connexion/` | Connexion étudiants et équipe |
+| `/activation/<jeton>/` | Choix du mot de passe depuis un lien unique |
+| `/mon-espace/` | Espace étudiant |
+| `/gestion/` | Espace de l'équipe (rôle + double authentification) |
+| `/sante/` | Sonde de santé |
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Décisions d'architecture](docs/ARCHITECTURE_DECISIONS.md)
+- [Sécurité](docs/SECURITY.md)
+- [Système de design Carnet](docs/DESIGN_SYSTEM.md)
+
+## Avancement
+
+| Lot | Contenu | État |
+|---|---|---|
+| B | Socle : configuration, comptes, rôles, double authentification, audit, journaux, gabarits | ✅ |
+| C | Catalogue, calendrier public, PWA | à venir |
+| D | Espace étudiant : profil, pertinence, favoris, retours | à venir |
+| E | Veille des sources et propositions de mise à jour | à venir |
+| F | Stabilisation, ARM64, documentation OCI | à venir |

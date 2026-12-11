@@ -1,0 +1,7 @@
+{% extends "accounts/auth_base.html" %}
+{% block title %}Connexion suspendue{% endblock %}
+{% block content %}
+<h2>Trop de tentatives.</h2>
+<p class="muted">Pour protéger ce compte, les connexions sont suspendues pendant quelques minutes. Réessayez plus tard ou contactez l'équipe Minara.</p>
+<a class="btn btn--secondary" href="{% url 'core:home' %}">Retour à l'accueil</a>
+{% endblock %}

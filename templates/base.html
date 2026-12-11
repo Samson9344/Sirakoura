@@ -1,0 +1,28 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ SITE_NAME }}{% endblock %} · {{ SITE_NAME }}</title>
+  <meta name="description" content="{{ SITE_TAGLINE }}">
+  <meta name="theme-color" content="#173A2E">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/components.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  {% if DEMO_MODE %}<div class="demo-banner" role="note">Mode démonstration : les données affichées sont fictives.</div>{% endif %}
+  {% block body %}
+    {% include "partials/site_header.html" %}
+    <main id="contenu" class="container page">
+      {% include "partials/messages.html" %}
+      {% block content %}{% endblock %}
+    </main>
+    {% include "partials/site_footer.html" %}
+  {% endblock %}
+</body>
+</html>

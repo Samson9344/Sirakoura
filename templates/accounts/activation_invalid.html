@@ -1,0 +1,7 @@
+{% extends "accounts/auth_base.html" %}
+{% block title %}Lien expiré{% endblock %}
+{% block content %}
+<h2>Ce lien n'est plus valable.</h2>
+<p class="muted">Il a déjà servi, a expiré ou a été remplacé par un lien plus récent. Demandez un nouveau lien à l'équipe Minara.</p>
+<a class="btn btn--secondary" href="{% url 'accounts:login' %}">Aller à la connexion</a>
+{% endblock %}

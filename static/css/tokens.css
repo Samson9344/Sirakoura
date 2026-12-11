@@ -1,0 +1,46 @@
+/* Sirakoura · direction « Carnet » · jetons de design (source unique). */
+:root {
+  /* Fondations */
+  --c-paper: #F6F1E7;
+  --c-paper-raised: #FBF8F1;
+  --c-paper-sunk: #F1EBDE;
+  --c-sand: #E7DCC6;
+  --c-line: #DDD3C0;
+  --c-line-soft: #EAE2D2;
+  --c-line-strong: #CFC5B0;
+  --c-ink: #173A2E;
+  --c-ink-soft: #E3ECE6;
+  --c-terracotta: #B4532A;
+  --c-terracotta-text: #9A4421;
+  --c-terracotta-light: #D98A5F;
+  --c-text: #1F2622;
+  --c-text-2: #3E4640;
+  --c-text-3: #5B6159;
+  --c-white: #FFFFFF;
+
+  /* Catégories du calendrier (couleurs imposées par le cahier des charges) */
+  --cat-cand: #B3261E;  --cat-cand-bg: #F6DEDA;  --cat-cand-ink: #8E1C16;
+  --cat-exam: #6B3FA0;  --cat-exam-bg: #EAE0F5;  --cat-exam-ink: #55307F;
+  --cat-res: #2E7D4F;   --cat-res-bg: #DCEFE2;   --cat-res-ink: #1F5F3A;
+  --cat-insc: #C99A06;  --cat-insc-bg: #F6EBC6;  --cat-insc-ink: #6E5300;
+
+  /* États */
+  --ok-bg: #DCEFE2;   --ok-ink: #1F5F3A;
+  --warn-bg: #F6EBC6; --warn-ink: #6E5300;
+  --err-bg: #F6DEDA;  --err-ink: #8E1C16; --err-line: #B3261E;
+  --mute-bg: #EEE9DF; --mute-ink: #4A524C;
+
+  /* Typographie */
+  --f-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --f-text: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fs-xs: 0.75rem; --fs-sm: 0.8125rem; --fs-md: 0.9375rem; --fs-base: 1rem;
+  --fs-lg: 1.375rem; --fs-xl: 2rem; --fs-2xl: 3rem; --fs-3xl: 3.25rem;
+
+  /* Formes et espacements (échelle de 4 px) */
+  --r-sm: 4px; --r-md: 6px; --r-pill: 999px;
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px;
+  --s-8: 32px; --s-10: 40px; --s-12: 48px; --s-16: 64px;
+  --shadow-panel: 0 18px 40px -24px rgba(23, 58, 46, 0.35);
+  --focus: 2px solid var(--c-terracotta);
+  --container: 1312px;
+}

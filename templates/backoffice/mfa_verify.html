@@ -1,0 +1,13 @@
+{% extends "accounts/auth_base.html" %}
+{% block title %}Vérification{% endblock %}
+{% block aside_title %}Vérification de sécurité.{% endblock %}
+{% block aside_text %}Saisissez le code affiché par votre application d'authentification pour accéder à l'espace de gestion.{% endblock %}
+{% block content %}
+<h2>Code de vérification</h2>
+<form method="post" class="stack" novalidate>
+  {% csrf_token %}
+  {% include "partials/field.html" with field=form.token %}
+  <button class="btn btn--primary btn--block" type="submit">Vérifier</button>
+</form>
+<p class="muted">Appareil perdu ? Un administrateur peut réinitialiser votre double authentification.</p>
+{% endblock %}

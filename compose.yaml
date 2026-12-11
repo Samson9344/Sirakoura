@@ -1,0 +1,44 @@
+# Développement local : 4 processus, comme en production (Caddy s'ajoute sur le serveur).
+x-app: &app
+  build: .
+  env_file: .env
+  environment:
+    DJANGO_SETTINGS_MODULE: config.settings.dev
+    POSTGRES_HOST: db
+  depends_on:
+    db: { condition: service_healthy }
+  restart: unless-stopped
+
+services:
+  web:
+    <<: *app
+    command: sh -c "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: [".:/app"]
+    mem_limit: 768m
+
+  worker-light:
+    <<: *app
+    command: python manage.py procrastinate worker --queues=light --concurrency=4
+    mem_limit: 384m
+
+  worker-heavy:
+    <<: *app
+    command: python manage.py procrastinate worker --queues=heavy --concurrency=1
+    mem_limit: 1g
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sirakoura}
+      POSTGRES_USER: ${POSTGRES_USER:-sirakoura}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?définissez POSTGRES_PASSWORD dans .env}
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+    mem_limit: 1g
+
+volumes:
+  pgdata:

@@ -1,0 +1,29 @@
+{% extends "backoffice/base.html" %}
+{% block title %}Comptes{% endblock %}
+{% block content %}
+<header class="cluster cluster--between">
+  <div class="stack"><p class="eyebrow">Gestion</p><h1>Comptes</h1></div>
+  <div class="cluster">
+    <a class="btn btn--primary" href="{% url 'backoffice:student_create' %}">Nouveau compte étudiant</a>
+    {% if user.is_team_admin %}<a class="btn btn--secondary" href="{% url 'backoffice:staff_create' %}">Nouveau membre</a>{% endif %}
+  </div>
+</header>
+<nav class="tabs" aria-label="Type de compte">
+  <a href="?type=etudiants"{% if kind != "equipe" %} aria-current="page"{% endif %}>Étudiants</a>
+  {% if user.is_team_admin %}<a href="?type=equipe"{% if kind == "equipe" %} aria-current="page"{% endif %}>Équipe</a>{% endif %}
+</nav>
+{% if page.object_list %}
+<div class="table-wrap"><table class="table">
+  <thead><tr><th scope="col">Nom</th><th scope="col">E-mail</th><th scope="col">État</th><th scope="col">Créé le</th></tr></thead>
+  <tbody>{% for a in page.object_list %}
+    <tr><td><a href="{% url 'backoffice:account_detail' a.pk %}">{{ a.full_name|default:"(sans nom)" }}</a></td><td>{{ a.email }}</td>
+    <td>{% include "backoffice/_status_badge.html" with account=a %}</td><td>{{ a.date_joined|date:"d/m/Y" }}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% if page.has_other_pages %}<nav class="cluster" aria-label="Pagination">
+  {% if page.has_previous %}<a class="btn btn--ghost" href="?type={{ kind }}&page={{ page.previous_page_number }}">Précédent</a>{% endif %}
+  <span class="muted">Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="btn btn--ghost" href="?type={{ kind }}&page={{ page.next_page_number }}">Suivant</a>{% endif %}
+</nav>{% endif %}
+{% else %}<div class="empty"><p class="empty__title">Aucun compte.</p><p class="muted">Créez le premier compte avec le bouton ci-dessus.</p></div>{% endif %}
+{% endblock %}

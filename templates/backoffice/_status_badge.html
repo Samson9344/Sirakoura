@@ -1,0 +1,1 @@
+{% if not account.has_usable_password %}<span class="badge badge--outline">Jamais activé</span>{% elif account.status == "active" %}<span class="badge badge--ok">Actif</span>{% elif account.status == "suspended" %}<span class="badge badge--warn">Suspendu</span>{% else %}<span class="badge badge--mute">Désactivé</span>{% endif %}
