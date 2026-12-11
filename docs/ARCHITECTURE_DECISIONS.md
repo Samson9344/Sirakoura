@@ -33,3 +33,5 @@ Chaque décision indique si elle a été validée par Minara ou prise par défau
 | 27 | Données réelles importées « en vérification », dates « à vérifier » avec extrait de l'avis ; publication par un humain uniquement | Par défaut, conforme au cahier |
 | 28 | Sites agrégateurs (orientation, emploi public…) : pistes de découverte seulement, jamais une source | Par défaut |
 | 29 | Campagnes de démonstration distinctes des campagnes réelles (`Campaign.is_demo`), pour qu'elles puissent partager une année | Par défaut |
+| 30 | Veille réelle gratuite : lecteur HTTP respectueux de `robots.txt` et analyse locale par règles (dates en français, pages et PDF via pypdf) ; chaque date reste une proposition avec extrait | Demandé par Minara (11/12/2026) |
+| 31 | `robots.txt` absent (4xx) : lecture permise ; 401/403, 5xx ou injoignable : lecture refusée et comptée comme un échec | Par défaut |

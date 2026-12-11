@@ -76,6 +76,38 @@ l'équipe confirme sur la source, puis publie depuis `/gestion/`. Les sites agr�
 jamais des sources, seulement des pistes de découverte. La commande est idempotente et ne
 touche jamais une fiche déjà publiée.
 
+## Veille réelle en local (gratuite)
+
+Par défaut la veille est factice. Pour qu'elle lise les vraies pages officielles, sans clé et
+sans aucun coût, remplacez ces deux lignes dans `.env` puis redémarrez les conteneurs :
+
+```bash
+MONITORING_FETCHER=apps.monitoring.adapters.fetchers.HttpFetcher
+MONITORING_ANALYZER=apps.monitoring.adapters.rules.RuleAnalyzer
+```
+
+```bash
+docker compose up -d
+```
+
+Ensuite, activez la veille dans `/gestion/veille/` (interrupteur) et lancez une première passe
+sans attendre l'ordonnanceur :
+
+```bash
+docker compose exec web python manage.py veille --toutes
+```
+
+- Le lecteur respecte `robots.txt`, s'identifie (`MONITORING_USER_AGENT`), ne relit une page que
+  si elle a changé (ETag, empreinte du texte) et s'arrête à 5 Mo par document.
+- L'analyse par règles repère les dates écrites en français dans les pages **et dans les PDF**
+  (« 22 juin 2026 », « 03/08/2026 », « du 3 au 15 juillet 2026 ») et les range par catégorie
+  d'après la phrase. Elle se trompe parfois de catégorie : chaque date devient une proposition
+  avec l'extrait exact, à valider dans `/gestion/veille/`. Rien n'est publié seul.
+- Ensuite, les workers prennent le relais : l'ordonnanceur passe toutes les 10 minutes et ne
+  vérifie que les sources dues, à la fréquence choisie pour chacune (hebdomadaire par défaut).
+- DeepSeek reste éteint : il exige une clé, `SIRAKOURA_ALLOW_BILLABLE=true` et l'option dans
+  les paramètres de veille.
+
 ## Vérifier
 
 ```bash

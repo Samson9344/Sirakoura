@@ -154,3 +154,24 @@ def pdf_candidates(base_url: str, links, page_score: int):
         if score > found.get(url, (0, []))[0]:
             found[url] = (score, reasons, anchor[:300])
     return found
+
+
+MAX_PDF_PAGES = 40
+
+
+def pdf_text(body: bytes) -> str:
+    """Texte d'un PDF (40 pages au plus). Un PDF scanné ou illisible donne une chaîne vide."""
+    import io
+    import logging
+
+    from pypdf import PdfReader
+
+    logging.getLogger("pypdf").setLevel(logging.ERROR)
+    try:
+        reader = PdfReader(io.BytesIO(body))
+        if reader.is_encrypted:
+            return ""
+        pages = reader.pages[:MAX_PDF_PAGES]
+        return "\n".join((page.extract_text() or "") for page in pages)
+    except Exception:  # noqa: BLE001 - un PDF malformé ne doit pas interrompre la veille
+        return ""

@@ -58,6 +58,26 @@ def schedule(now=None, enqueue=None) -> int:
     return count
 
 
+def schedule_pdfs(enqueue=None) -> int:
+    """Confie aux workers les PDF candidats pas encore lus (même plafond que les pages)."""
+    config = MonitoringSettings.load()
+    if not config.enabled:
+        return 0
+    enqueue = enqueue or _enqueue_pdf
+    pdfs = PdfCandidate.objects.filter(status=PdfCandidate.Status.CANDIDATE)
+    count = 0
+    for pdf in pdfs[: config.max_checks_per_run]:
+        enqueue(pdf.pk)
+        count += 1
+    return count
+
+
+def _enqueue_pdf(pdf_id):
+    from .tasks import analyse_pdf
+
+    analyse_pdf.configure(queueing_lock=f"pdf-{pdf_id}").defer(pdf_id=pdf_id)
+
+
 def _enqueue_check(source_id, trigger):
     from .tasks import check_source
 
@@ -144,7 +164,7 @@ def check_source(source_id: int, trigger="schedule", now=None) -> MonitoringJob:
         watch.etag, watch.last_modified = result.etag[:300], result.last_modified[:100]
         is_pdf = "pdf" in result.content_type.lower()
         if is_pdf:
-            text, links = "", []
+            text, links = extract.normalise(extract.pdf_text(result.body)), []
         else:
             raw, links = extract.parse_html(result.body)
             text = extract.normalise(raw)
@@ -227,13 +247,42 @@ def _register_pdfs(source, links, page_score):
         )
 
 
+def analyse_pdf(pdf_id: int, now=None) -> MonitoringJob:
+    """Télécharge un PDF candidat, en extrait le texte et prépare des propositions."""
+    now = now or timezone.now()
+    config = MonitoringSettings.load()
+    pdf = PdfCandidate.objects.select_related("source").get(pk=pdf_id)
+    job = MonitoringJob.objects.create(
+        kind=MonitoringJob.Kind.CHECK, source=pdf.source, trigger="pdf", started_at=now, attempts=1
+    )
+    if not config.enabled:
+        return _finish(job, S.DEFERRED, "Veille globalement suspendue.")
+    result = get_fetcher().fetch(pdf.url)
+    if result.error or result.status >= 400 or result.status == 0:
+        return _finish(job, S.FAILED, result.error or f"HTTP {result.status}")
+    text = extract.normalise(extract.pdf_text(result.body))
+    digest = extract.fingerprint(text or result.body.decode("latin-1"))
+    job.bytes_received, job.http_status, job.content_hash = len(result.body), result.status, digest
+    unchanged = digest == pdf.content_hash
+    pdf.content_hash, pdf.size, pdf.status = digest, len(result.body), PdfCandidate.Status.ANALYSED
+    pdf.save(update_fields=["content_hash", "size", "status"])
+    if unchanged:
+        return _finish(job, S.NO_CHANGE, "PDF identique à la dernière lecture.")
+    if not text:
+        return _finish(job, S.DONE, "PDF sans texte lisible (scanné ?) : à lire à la main.")
+    created = _analyse(job, pdf.source, text, config)
+    return _finish(job, S.VALIDATION if created else S.DONE, f"PDF lu ; {created} proposition(s).")
+
+
 # ---------------------------------------------------------------- Analyse et propositions
 
 
 def _quota_available(config) -> bool:
+    analyzer = get_analyzer()
+    if getattr(analyzer, "local", False):
+        return True  # analyse par règles : locale et gratuite, toujours permise
     if not config.analyzer_enabled:
         return False
-    analyzer = get_analyzer()
     if getattr(analyzer, "name", "") == "fake":
         return True
     usage = ProviderUsage.objects.filter(provider=analyzer.name, day=timezone.localdate()).first()

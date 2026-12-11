@@ -16,9 +16,9 @@ def scheduler(timestamp: int | None = None) -> int:
     Ce rythme n'est pas une fréquence métier : chaque source garde la fréquence choisie par
     l'équipe ; l'ordonnanceur ne fait que regarder qui est dû.
     """
-    from .services import schedule
+    from .services import schedule, schedule_pdfs
 
-    return schedule()
+    return schedule() + schedule_pdfs()
 
 
 @app.task(
@@ -28,6 +28,15 @@ def check_source(source_id: int, trigger: str = "schedule") -> str:
     from .services import check_source as run
 
     return run(source_id, trigger).status
+
+
+@app.task(
+    queue="heavy", pass_context=False, retry=RetryStrategy(max_attempts=2, exponential_wait=30)
+)
+def analyse_pdf(pdf_id: int) -> str:
+    from .services import analyse_pdf as run
+
+    return run(pdf_id).status
 
 
 @app.periodic(cron="30 4 * * *")
