@@ -1,0 +1,20 @@
+{% extends "backoffice/base.html" %}
+{% block title %}{{ source }}{% endblock %}
+{% block content %}
+<header class="stack"><p class="eyebrow"><a href="{% url 'backoffice:monitoring_sources' %}">Sources</a></p><h1>{{ source }}</h1>
+<p class="muted"><a href="{{ source.url }}" rel="noopener noreferrer" target="_blank">{{ source.url }}</a>{% if source.opportunity %} · <a href="{% url 'backoffice:opportunity_detail' source.opportunity.pk %}">{{ source.opportunity.official_title }}</a>{% endif %}</p></header>
+<div class="grid-2">
+  <section class="card stack"><h2>Surveillance</h2>
+    <form method="post" class="stack" novalidate>{% csrf_token %}{% for field in form %}{% include "partials/field.html" %}{% endfor %}<button class="btn btn--primary" type="submit">Enregistrer</button></form>
+    {% if watch.suggested_frequency_hours %}<p class="small muted">Suggestion : toutes les {{ watch.suggested_frequency_hours }} h (non appliquée).</p>{% endif %}
+  </section>
+  <section class="card stack"><h2>État</h2>
+    <dl class="facts"><dt>Dernière vérification</dt><dd>{{ watch.last_checked_at|date:"d/m/Y H:i"|default:"jamais" }}</dd><dt>Prochaine</dt><dd>{{ watch.next_check_at|date:"d/m/Y H:i"|default:"manuelle seulement" }}</dd>
+    <dt>Dernier statut HTTP</dt><dd>{{ watch.last_http_status|default:"—" }}</dd><dt>Échecs consécutifs</dt><dd>{{ watch.consecutive_failures }}</dd>{% if watch.in_cooldown %}<dt>Refroidissement</dt><dd>jusqu'au {{ watch.cooldown_until|date:"d/m H:i" }}</dd>{% endif %}
+    <dt>Empreinte</dt><dd class="small">{{ watch.content_hash|truncatechars:20|default:"—" }}</dd></dl>
+    <form method="post" action="{% url 'backoffice:monitoring_check' source.pk %}">{% csrf_token %}<button class="btn btn--secondary" type="submit">Vérifier maintenant</button></form>
+  </section>
+</div>
+<section class="stack"><h2>Historique</h2>{% include "backoffice/monitoring/_jobs_table.html" with jobs=jobs %}</section>
+{% if pdfs %}<section class="stack"><h2>PDF candidats</h2><div class="table-wrap"><table class="table"><thead><tr><th>URL</th><th>Score</th><th>Motifs</th><th>État</th></tr></thead><tbody>{% for p in pdfs %}<tr><td class="small">{{ p.url|truncatechars:60 }}</td><td>{{ p.score }}</td><td class="small">{{ p.reasons|join:", " }}</td><td>{{ p.get_status_display }}</td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
+{% endblock %}

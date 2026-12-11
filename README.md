@@ -84,5 +84,5 @@ Les tests n'utilisent que des données synthétiques (`@exemple.test`).
 | B | Socle : configuration, comptes, rôles, double authentification, audit, journaux, gabarits | ✅ |
 | C | Catalogue, calendrier public, fiche sourcée, saisie dans /gestion/, PWA | ✅ |
 | D | Espace étudiant : profil, préférences, pertinence explicable, calendrier personnalisé, favoris, retours, demande de suppression | ✅ |
-| E | Veille des sources et propositions de mise à jour | à venir |
+| E | Veille des sources (factice en local), propositions de mise à jour validées par un humain, découverte encadrée | ✅ |
 | F | Stabilisation, ARM64, documentation OCI | à venir |

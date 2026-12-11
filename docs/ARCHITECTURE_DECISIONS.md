@@ -24,3 +24,6 @@ Chaque décision indique si elle a été validée par Minara ou prise par défau
 | 18 | Pertinence par règles explicites, sans IA : une préférence n'atténue jamais, un critère inconnu reste neutre | Par défaut, conforme au cahier |
 | 19 | Suppression de compte : demande de l'étudiant, exécution par un administrateur ; les retours sont conservés sans auteur | Par défaut |
 | 20 | Retirer une source fait repasser les champs qu'elle justifiait en « à vérifier » | Par défaut |
+| 21 | Veille éteinte par défaut ; adaptateurs factices en local ; appel facturable soumis à trois verrous (clé, variable d'environnement, option admin) et à un quota quotidien | Par défaut, conforme au cahier |
+| 22 | Toute information détectée par la veille passe par une proposition validée par un humain ; aucune écriture directe dans le catalogue | Par défaut, conforme au cahier |
+| 23 | Recul exponentiel après échec (plafonné à 48 h), refroidissement après N échecs consécutifs | Par défaut |

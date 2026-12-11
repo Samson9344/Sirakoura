@@ -1,0 +1,20 @@
+{% extends "backoffice/base.html" %}
+{% block title %}Proposition{% endblock %}
+{% block content %}
+<header class="stack"><p class="eyebrow"><a href="{% url 'backoffice:monitoring_proposals' %}">Propositions</a></p><h1>{{ p }}</h1>
+<div class="cluster"><span class="badge badge--outline">{{ p.get_kind_display }}</span>{% if p.is_critical %}<span class="badge badge--warn">Champ critique : validation humaine obligatoire</span>{% endif %}{% if p.has_conflict %}<span class="badge badge--err">Contradiction avec une autre proposition</span>{% endif %}<span class="badge badge--mute">{{ p.get_status_display }}</span></div>
+{% if p.opportunity %}<p class="muted">Fiche : <a href="{% url 'backoffice:opportunity_detail' p.opportunity.pk %}">{{ p.opportunity.official_title }}</a></p>{% endif %}</header>
+<div class="compare">
+  <section class="card stack"><h2>Valeur actuelle</h2>{% if p.old_value %}<pre class="value">{{ p.old_value|pprint }}</pre>{% else %}<p class="muted">Aucune (nouvelle information).</p>{% endif %}</section>
+  <section class="card stack compare__new"><h2>Valeur proposée</h2>{% if p.new_value %}<pre class="value">{{ p.new_value|pprint }}</pre>{% else %}<p class="muted">—</p>{% endif %}</section>
+</div>
+<section class="card stack"><h2>Preuve</h2>{% if p.evidence %}<blockquote class="excerpt">{{ p.evidence|linebreaksbr }}</blockquote>{% endif %}{% if p.evidence_location %}<p class="small">Emplacement : {{ p.evidence_location }}</p>{% endif %}{% if p.source %}<p class="small">Source : <a href="{{ p.source.url }}" rel="noopener noreferrer" target="_blank">{{ p.source }}</a></p>{% endif %}</section>
+{% if p.status == "pending" %}
+<form method="post" class="card stack">{% csrf_token %}<h2>Décision</h2>
+  {% for field in form %}{% if field.name != "date" or p.kind == "event" %}{% include "partials/field.html" %}{% endif %}{% endfor %}
+  <div class="cluster"><button class="btn btn--primary" name="action" value="accept">{% if p.kind == "event" %}Accepter et mettre à jour le calendrier{% else %}Marquer comme traitée{% endif %}</button>
+  {% if p.kind == "event" %}<button class="btn btn--secondary" name="action" value="correct">Accepter avec la date corrigée</button>{% endif %}
+  <button class="btn btn--danger" name="action" value="reject">Rejeter</button></div>
+</form>
+{% else %}<p class="muted">Décidée le {{ p.decided_at|date:"d/m/Y H:i" }}{% if p.decided_by %} par {{ p.decided_by.email }}{% endif %}{% if p.decision_note %} · {{ p.decision_note }}{% endif %}.</p>{% endif %}
+{% endblock %}

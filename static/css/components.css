@@ -242,3 +242,7 @@
 .field div > div > label:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px; }
 .field div > div > label input { accent-color: var(--c-terracotta); }
 .field > input[type="checkbox"] { align-self: flex-start; width: 20px; height: 20px; accent-color: var(--c-terracotta); }
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); }
+.compare__new { border-color: var(--c-terracotta); }
+.value { white-space: pre-wrap; font-size: var(--fs-sm); margin: 0; font-family: ui-monospace, monospace; }
+@media (max-width: 760px) { .compare { grid-template-columns: 1fr; } }

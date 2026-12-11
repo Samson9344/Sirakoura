@@ -1,0 +1,8 @@
+{% extends "backoffice/base.html" %}
+{% block title %}Journal de veille{% endblock %}
+{% block content %}
+<header class="stack"><p class="eyebrow">Veille</p><h1>Journal</h1></header>
+{% include "backoffice/monitoring/_nav.html" %}
+<p class="cluster small">État : <a href="?">tous</a>{% for v, l in statuses %} · <a href="?statut={{ v }}"{% if status == v %} aria-current="true"{% endif %}>{{ l }}</a>{% endfor %}</p>
+{% include "backoffice/monitoring/_jobs_table.html" with jobs=page.object_list %}
+{% endblock %}

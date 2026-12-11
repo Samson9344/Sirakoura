@@ -1,6 +1,7 @@
 from django.urls import path
 
 from . import catalog_views as cv
+from . import monitoring_views as mv
 from . import student_views as sv
 from . import views
 
@@ -40,4 +41,17 @@ urlpatterns = [
     path("comptes/<int:pk>/profil/", sv.student_profile, name="student_profile"),
     path("suppressions/", sv.deletion_requests, name="deletion_requests"),
     path("suppressions/<int:pk>/traiter/", sv.deletion_handle, name="deletion_handle"),
+    path("veille/", mv.overview, name="monitoring"),
+    path("veille/interrupteur/", mv.toggle, name="monitoring_toggle"),
+    path("veille/parametres/", mv.settings_view, name="monitoring_settings"),
+    path("veille/sources/", mv.sources, name="monitoring_sources"),
+    path("veille/sources/<int:pk>/", mv.source_detail, name="monitoring_source"),
+    path("veille/sources/<int:pk>/verifier/", mv.source_check_now, name="monitoring_check"),
+    path("veille/journal/", mv.jobs, name="monitoring_jobs"),
+    path("veille/propositions/", mv.proposals, name="monitoring_proposals"),
+    path("veille/propositions/<int:pk>/", mv.proposal_detail, name="monitoring_proposal"),
+    path("veille/decouverte/", mv.discovery, name="monitoring_discovery"),
+    path("veille/decouverte/nouveau/", mv.discovery_form, name="monitoring_discovery_create"),
+    path("veille/decouverte/<int:pk>/", mv.discovery_form, name="monitoring_discovery_edit"),
+    path("veille/pistes/<int:pk>/", mv.lead_status, name="monitoring_lead"),
 ]

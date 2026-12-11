@@ -1,0 +1,11 @@
+{% extends "backoffice/base.html" %}
+{% block title %}Propositions{% endblock %}
+{% block content %}
+<header class="stack"><p class="eyebrow">Veille</p><h1>Propositions de mise à jour</h1><p class="muted">Rien n'est publié sans validation. Les contradictions sont en tête.</p></header>
+{% include "backoffice/monitoring/_nav.html" %}
+<p class="cluster small">{% for v, l in statuses %}<a href="?statut={{ v }}"{% if status == v %} aria-current="true"{% endif %}>{{ l }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+{% if page.object_list %}<div class="table-wrap"><table class="table"><thead><tr><th>Proposition</th><th>Fiche</th><th>Type</th><th></th><th>Créée</th></tr></thead>
+<tbody>{% for p in page.object_list %}<tr><td><a href="{% url 'backoffice:monitoring_proposal' p.pk %}">{{ p }}</a></td><td>{{ p.opportunity.official_title|default:"—"|truncatechars:40 }}</td><td>{{ p.get_kind_display }}</td>
+<td>{% if p.has_conflict %}<span class="badge badge--err">Contradiction</span>{% endif %}{% if p.is_critical %} <span class="badge badge--warn">Critique</span>{% endif %}</td><td>{{ p.created_at|date:"d/m H:i" }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty"><p class="empty__title">Aucune proposition dans cette vue.</p></div>{% endif %}
+{% endblock %}

@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     "apps.provenance",
     "apps.students",
     "apps.feedback",
+    "apps.monitoring",
 ]
 
 MIDDLEWARE = [
@@ -168,3 +169,18 @@ LOGGING = {
 
 # Chemin de l'admin Django de secours (superutilisateurs + OTP uniquement)
 EMERGENCY_ADMIN_PATH = env("DJANGO_ADMIN_PATH", "secours/")
+
+
+# ---------------------------------------------------------------- Veille (lot E)
+# Adaptateurs factices par défaut : aucun appel réseau ni coût en local.
+MONITORING_FETCHER = env("MONITORING_FETCHER", "apps.monitoring.adapters.fetchers.FakeFetcher")
+MONITORING_ANALYZER = env("MONITORING_ANALYZER", "apps.monitoring.adapters.analyzers.FakeAnalyzer")
+MONITORING_SEARCH = env("MONITORING_SEARCH", "apps.monitoring.adapters.search.FakeSearch")
+MONITORING_USER_AGENT = env("MONITORING_USER_AGENT", "SirakouraBot/0.1 (+veille Minara)")
+MONITORING_TIMEOUT = env_int("MONITORING_TIMEOUT", 20)
+DEEPSEEK_API_KEY = env("DEEPSEEK_API_KEY", "")
+DEEPSEEK_BASE_URL = env("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
+DEEPSEEK_MODEL = env("DEEPSEEK_MODEL", "deepseek-flash")
+SEARCH_API_KEY = env("SEARCH_API_KEY", "")
+# Garde-fou : aucun appel facturable sans autorisation explicite de Minara.
+ALLOW_BILLABLE_CALLS = env_bool("SIRAKOURA_ALLOW_BILLABLE", False)

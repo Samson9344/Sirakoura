@@ -26,7 +26,19 @@ En production, Caddy termine TLS devant `web` (documenté au lot F, non exécut�
 | `apps.students` | Profil académique, préférences, favoris, demande de suppression ; `relevance.py` |
 | `apps.feedback` | Retours des étudiants et leur traitement |
 
-Lot suivant : `monitoring` (E).
+| `apps.monitoring` | Veille : `SourceWatch`, `MonitoringJob`, instantanés, PDF candidats, `UpdateProposal`, découverte, quotas |
+
+## Veille (lot E)
+
+Tout passe par les workers ; aucune requête web ne déclenche d'appel externe.
+
+1. `schedule_checks` (toutes les 10 min, file `light`) : si l'interrupteur global est allumé, prend les sources actives dont l'échéance est atteinte, hors refroidissement, par priorité, dans la limite par passage. Une source sans fréquence n'est vérifiée qu'à la main.
+2. `check_source` (file `heavy`, verrou par source) : requête conditionnelle (ETag / Last-Modified). 304 ou contenu identique après normalisation (scripts, menus, pieds de page, horodatages retirés) : on s'arrête là.
+3. Score de pertinence local par mots-clés. En dessous du seuil : changement ignoré. Les liens PDF sont notés et dédoublonnés par URL normalisée.
+4. Analyse approfondie seulement si activée et dans le quota du jour. Elle doit citer un extrait pour chaque valeur ; une date sans preuve n'est pas proposée.
+5. Comparaison au catalogue : chaque écart devient une `UpdateProposal` en attente. Rien n'est modifié sans validation humaine ; deux propositions divergentes sont marquées en conflit. Accepter une date met à jour l'événement, le marque vérifié et cite la source.
+
+Adaptateurs (`apps/monitoring/adapters/`) : factices par défaut (`FakeFetcher`, `FakeAnalyzer`, `FakeSearch`). `DeepSeekAnalyzer` refuse de partir sans `DEEPSEEK_API_KEY`, sans `SIRAKOURA_ALLOW_BILLABLE=true` et sans l'option activée dans `/gestion/veille/`. `HttpFetcher` n'accepte que http(s).
 
 ## Pertinence (lot D)
 

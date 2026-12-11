@@ -10,7 +10,8 @@
     <a href="{{ catalog_url }}"{% if "/gestion/catalogue/" in request.path or "/gestion/etablissements/" in request.path or "/gestion/formations/" in request.path %} aria-current="page"{% endif %}>{% include "partials/icon.html" with name="book" %}Catalogue</a>
     {% url 'backoffice:feedback_list' as fb_url %}
     <a href="{{ fb_url }}"{% if "/gestion/retours/" in request.path %} aria-current="page"{% endif %}>{% include "partials/icon.html" with name="send" %}Retours</a>
-    <span class="bo__soon">{% include "partials/icon.html" with name="radar" %}Veille <small>(lot E)</small></span>
+    {% url 'backoffice:monitoring' as mon_url %}
+    <a href="{{ mon_url }}"{% if "/gestion/veille/" in request.path %} aria-current="page"{% endif %}>{% include "partials/icon.html" with name="radar" %}Veille</a>
     <div class="bo__spacer"></div>
     <p class="bo__who">{{ user.full_name|default:user.email }}<br><small>{% if user.is_team_admin %}Administrateur{% else %}Éditeur{% endif %}</small></p>
     {% if user.is_verified %}<form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="btn btn--ghost btn--inverse btn--block" type="submit">Se déconnecter</button></form>{% endif %}

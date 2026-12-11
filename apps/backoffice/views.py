@@ -20,6 +20,7 @@ from apps.accounts.models import ActivationToken, User
 from apps.audit.models import AuditEvent
 from apps.catalog.models import AdmissionOpportunity
 from apps.feedback.models import Feedback
+from apps.monitoring.models import UpdateProposal
 from apps.students.models import DeletionRequest
 
 from .forms import AccountStatusForm, StaffCreateForm, StudentCreateForm, TotpConfirmForm
@@ -43,6 +44,7 @@ def dashboard(request):
         },
         "feedback_new": Feedback.objects.filter(status=Feedback.Status.NEW).count(),
         "deletions": DeletionRequest.objects.filter(handled_at__isnull=True).count(),
+        "proposals_pending": UpdateProposal.objects.filter(status="pending").count(),
         "recent_events": AuditEvent.objects.select_related("actor")[:8],
     }
     return render(request, "backoffice/dashboard.html", context)
