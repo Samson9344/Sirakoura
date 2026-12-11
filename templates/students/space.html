@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Mon espace{% endblock %}
+{% block content %}
+<section class="stack">
+  <p class="eyebrow">Mon espace</p>
+  <h1>Bonjour {{ user.full_name|default:user.email }}.</h1>
+  {% include "students/_nav.html" %}
+</section>
+<div class="grid-2">
+  <section class="card stack">
+    <h2>Prochaines échéances de mes favoris</h2>
+    {% if upcoming %}<ul class="deadlines">{% for e in upcoming %}<li class="cat--{{ e.category }}"><span class="deadlines__date">{{ e.start|date:"j M" }}</span><a href="{{ e.opportunity.get_absolute_url }}">{{ e.opportunity.program.institution.short_name }} · {{ e.title }}</a></li>{% endfor %}</ul>
+    {% elif saved_count %}<p class="muted">Aucune échéance à venir pour vos favoris.</p>
+    {% else %}<p class="muted">Ajoutez des opportunités à vos favoris depuis le <a href="{% url 'catalog:catalogue' %}">catalogue</a> pour suivre leurs dates ici.</p>{% endif %}
+  </section>
+  <section class="card stack">
+    <h2>Mon profil</h2>
+    {% if profile %}<p>Profil complété à <strong>{{ profile.completeness }} %</strong>.</p>{% else %}<p class="muted">Votre profil n'est pas encore renseigné.</p>{% endif %}
+    <p class="muted">Il sert à mettre en avant les échéances qui vous correspondent dans le calendrier. Une correspondance n'est jamais une garantie d'éligibilité.</p>
+    <div class="cluster"><a class="btn btn--secondary" href="{% url 'students:profile' %}">Mettre à jour mon profil</a><a class="btn btn--ghost" href="{% url 'catalog:calendar' %}?perso=1">Calendrier personnalisé</a></div>
+  </section>
+</div>
+{% endblock %}

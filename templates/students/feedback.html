@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Envoyer un retour{% endblock %}
+{% block content %}
+<section class="stack"><p class="eyebrow">Mon espace</p><h1>Envoyer un retour</h1>{% include "students/_nav.html" %}</section>
+<section class="form-page stack">
+  {% if opp %}<p class="message message--info">À propos de la fiche : <a href="{{ opp.get_absolute_url }}">{{ opp.official_title }}</a></p>{% endif %}
+  <p class="muted">Une erreur sur une date, une suggestion, une question : l'équipe Minara lit chaque message.</p>
+  <form method="post" class="stack" novalidate>{% csrf_token %}
+    {% for field in form %}{% include "partials/field.html" %}{% endfor %}
+    <div class="cluster"><button class="btn btn--primary" type="submit">Envoyer</button></div>
+  </form>
+</section>
+{% endblock %}

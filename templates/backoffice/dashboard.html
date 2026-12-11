@@ -7,10 +7,17 @@
   <div class="card"><p class="muted">Jamais activés</p><p class="kpi__value">{{ stats.students_never_activated }}</p></div>
   <div class="card"><p class="muted">Suspendus</p><p class="kpi__value">{{ stats.students_suspended }}</p></div>
 </section>
+<section class="kpis" aria-label="Catalogue et retours">
+  <a class="card kpi-link" href="{% url 'backoffice:opportunity_list' %}?statut=published"><p class="muted">Opportunités publiées</p><p class="kpi__value">{{ catalog.published }}</p></a>
+  <a class="card kpi-link" href="{% url 'backoffice:opportunity_list' %}?statut=draft"><p class="muted">Brouillons et vérifications</p><p class="kpi__value">{{ catalog.drafts }}</p></a>
+  <a class="card kpi-link" href="{% url 'backoffice:monitoring_proposals' %}"><p class="muted">Propositions de veille</p><p class="kpi__value">{{ proposals_pending }}</p></a>
+  <a class="card kpi-link" href="{% url 'backoffice:feedback_list' %}"><p class="muted">Nouveaux retours</p><p class="kpi__value">{{ feedback_new }}</p></a>
+  {% if user.is_team_admin %}<a class="card kpi-link" href="{% url 'backoffice:deletion_requests' %}"><p class="muted">Suppressions demandées</p><p class="kpi__value">{{ deletions }}</p></a>{% endif %}
+</section>
 <section class="stack">
   <div class="cluster cluster--between"><h2>Activité récente</h2><a class="btn btn--secondary" href="{% url 'backoffice:student_create' %}">Nouveau compte étudiant</a></div>
   {% if recent_events %}
-  <div class="table-wrap"><table class="table">
+  <div class="table-wrap" tabindex="0"><table class="table">
     <thead><tr><th scope="col">Date</th><th scope="col">Action</th><th scope="col">Par</th><th scope="col">Objet</th></tr></thead>
     <tbody>{% for e in recent_events %}<tr><td>{{ e.created_at|date:"d/m/Y H:i" }}</td><td>{{ e.action }}</td><td>{{ e.actor.email|default:"—" }}</td><td>{{ e.target_label|default:"—" }}</td></tr>{% endfor %}</tbody>
   </table></div>

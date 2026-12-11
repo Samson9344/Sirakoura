@@ -1,0 +1,8 @@
+<nav class="tabs" aria-label="Veille">
+  {% url 'backoffice:monitoring' as a %}{% url 'backoffice:monitoring_sources' as b %}{% url 'backoffice:monitoring_proposals' as c %}{% url 'backoffice:monitoring_jobs' as d %}{% url 'backoffice:monitoring_discovery' as e %}
+  <a href="{{ a }}"{% if request.path == a %} aria-current="page"{% endif %}>Vue d'ensemble</a>
+  <a href="{{ b }}"{% if b in request.path %} aria-current="page"{% endif %}>Sources</a>
+  <a href="{{ c }}"{% if c in request.path %} aria-current="page"{% endif %}>Propositions</a>
+  <a href="{{ d }}"{% if request.path == d %} aria-current="page"{% endif %}>Journal</a>
+  <a href="{{ e }}"{% if e in request.path %} aria-current="page"{% endif %}>Découverte</a>
+</nav>

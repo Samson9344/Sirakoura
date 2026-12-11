@@ -1,0 +1,78 @@
+{% extends "base.html" %}{% load carnet %}
+{% block title %}{{ opp.official_title }}{% endblock %}
+{% block content %}
+<article class="opp">
+  <header class="stack">
+    <p class="eyebrow"><a href="{% url 'catalog:catalogue' %}">Catalogue</a> · {{ opp.campaign }}</p>
+    <div class="cluster">
+      <span class="badge {% if state == 'open' %}badge--open{% elif state == 'upcoming' %}badge--upcoming{% elif state == 'historic' %}badge--historic{% elif state == 'closed' %}badge--expired{% else %}badge--outline{% endif %}">{% if state == 'historic' %}Historique · {{ opp.campaign.year }}{% else %}{{ states|get:state }}{% endif %}</span>
+      {% if opp.is_demo %}<span class="badge badge--warn">Donnée fictive de démonstration</span>{% endif %}
+    </div>
+    <h1>{{ opp.official_title }}</h1>
+    <p class="lead">{{ opp.program.institution.name }}{% if opp.program.institution.acronym %} ({{ opp.program.institution.acronym }}){% endif %} · {{ opp.program.institution.city }} · {{ opp.program.institution.get_sector_display }}</p>
+    {% if state == 'historic' or state == 'closed' %}<p class="message message--warning">Cette campagne est terminée. Ses dates ne s'appliquent pas à une campagne future.</p>{% endif %}
+  </header>
+
+  <div class="opp__layout">
+    <div class="stack-lg">
+      <section class="card stack" aria-labelledby="t-essentiel">
+        <h2 id="t-essentiel">L'essentiel</h2>
+        <dl class="facts">
+          <dt>Formation</dt><dd>{{ opp.program.title }} · {{ opp.program.get_level_display }}{% if opp.program.specialty %} · {{ opp.program.specialty }}{% endif %}</dd>
+          <dt>Type de voie</dt><dd>{% if opp.pathway %}{{ opp.get_pathway_display }}{% else %}<span class="muted">Non classé : seul l'intitulé officiel fait foi</span>{% endif %}</dd>
+          <dt>Année d'intégration</dt><dd>{% if opp.entry_level is not None %}{{ opp.get_entry_level_display }}{% else %}<span class="muted">Non communiqué</span>{% endif %}</dd>
+          <dt>Niveaux acceptés</dt><dd>{% if levels %}{{ levels|join:", " }}{% else %}<span class="muted">Non communiqué</span>{% endif %}</dd>
+          <dt>Reconnaissance</dt><dd>{{ opp.program.institution.get_recognition_display }}</dd>
+          <dt>Accréditation de la formation</dt><dd>{{ opp.program.get_accreditation_display }}{% if opp.program.accreditation_end %} (jusqu'au {{ opp.program.accreditation_end|date:"j F Y" }}){% endif %}</dd>
+        </dl>
+      </section>
+
+      <section class="stack" aria-labelledby="t-dates">
+        <h2 id="t-dates">Échéances</h2>
+        {% if events %}<ol class="timeline">{% for e in events %}
+          <li class="timeline__step cat--{{ e.category }}{% if e.is_expired %} timeline__step--past{% endif %}">
+            <span class="timeline__icon">{% include "partials/icon.html" with name=category_meta|get:e.category|get:"icon" %}</span>
+            <div><p class="timeline__date">{% if e.end %}Du {{ e.start|date:"j F Y" }} au {{ e.end|date:"j F Y" }}{% else %}{{ e.start|date:"j F Y" }}{% endif %}{% if e.at_time %} à {{ e.at_time|time:"H\hi" }}{% endif %}</p>
+            <p><strong>{{ e.title }}</strong> <span class="muted">· {{ e.get_category_display }}</span>{% if e.validation != "verified" %} <span class="badge badge--warn">À vérifier</span>{% endif %}{% if e.is_expired %} <span class="badge badge--expired">Passée</span>{% endif %}</p>
+            {% if e.details %}<p class="muted">{{ e.details }}</p>{% endif %}</div>
+          </li>{% endfor %}</ol>
+        {% else %}<div class="empty"><p class="empty__title">Dates non communiquées.</p><p class="muted">L'établissement n'a pas encore publié de calendrier pour cette campagne.</p></div>{% endif %}
+      </section>
+
+      <section class="card stack" aria-labelledby="t-conditions">
+        <h2 id="t-conditions">Conditions et dossier</h2>
+        {% for key, label, p in tracked %}
+        <div class="tracked">
+          <div class="cluster cluster--between"><h3>{{ label }}</h3>{% include "partials/prov_badge.html" %}</div>
+          {% if p.status == "not_published" %}<p class="muted">L'établissement ne l'a pas communiqué.</p>
+          {% elif p.status == "na" %}<p class="muted">Ne s'applique pas à cette admission.</p>
+          {% elif key == "conditions" %}{% if opp.conditions %}<p>{{ opp.conditions|linebreaksbr }}</p>{% else %}<p class="muted">Pas encore renseigné.</p>{% endif %}
+          {% elif key == "accepted_diplomas" %}{% with ds=opp.accepted_diplomas.all %}{% if ds %}<ul class="cluster tags">{% for d in ds %}<li class="tag">{{ d }}</li>{% endfor %}</ul>{% else %}<p class="muted">Pas encore renseigné.</p>{% endif %}{% endwith %}
+          {% elif key == "accepted_specialties" %}{% with ss=opp.accepted_specialties.all %}{% if ss %}<ul class="cluster tags">{% for s in ss %}<li class="tag">{{ s }}</li>{% endfor %}</ul>{% else %}<p class="muted">Pas encore renseigné.</p>{% endif %}{% endwith %}
+          {% elif key == "selection_steps" %}{% if opp.selection_steps %}<p>{{ opp.selection_steps|linebreaksbr }}</p>{% else %}<p class="muted">Pas encore renseigné.</p>{% endif %}
+          {% elif key == "fees" %}{% if opp.fee_kind == "amount" and opp.fee_amount %}<p>{{ opp.fee_amount|floatformat:"0" }} MAD{% if opp.fee_note %} · {{ opp.fee_note }}{% endif %}</p>{% elif opp.fee_kind == "none" %}<p>Aucun frais annoncé.</p>{% elif opp.fee_kind == "na" %}<p class="muted">Non applicable.</p>{% else %}<p class="muted">Non communiqué.</p>{% endif %}
+          {% elif key == "documents" %}{% if opp.documents %}<p>{{ opp.documents|linebreaksbr }}</p>{% else %}<p class="muted">Pas encore renseigné.</p>{% endif %}{% endif %}
+          {% if p.excerpt %}<blockquote class="excerpt">« {{ p.excerpt }} »{% if p.source %} <a href="{{ p.source.url }}" rel="noopener noreferrer" target="_blank">source</a>{% endif %}</blockquote>{% endif %}
+        </div>
+        {% endfor %}
+      </section>
+    </div>
+
+    <aside class="stack opp__aside">
+      {% if opp.apply_url and state != 'historic' and state != 'closed' %}<a class="btn btn--primary btn--block" href="{{ opp.apply_url }}" rel="noopener noreferrer" target="_blank">Candidater sur le site officiel</a>{% endif %}
+      {% if user.is_authenticated and not user.is_staff %}
+      <form method="post" action="{% url 'students:toggle_favourite' opp.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+        <button class="btn btn--secondary btn--block save-btn" type="submit" aria-pressed="{% if is_saved %}true{% else %}false{% endif %}">{% if is_saved %}Retirer de mes favoris{% else %}Ajouter à mes favoris{% endif %}</button></form>
+      <a class="small" href="{% url 'students:feedback' %}?fiche={{ opp.pk }}">Signaler une erreur sur cette fiche</a>
+      {% endif %}
+      <section class="card stack" aria-labelledby="t-sources">
+        <h2 id="t-sources" class="h3">Sources</h2>
+        {% with srcs=opp.sources.all %}{% if srcs %}<ul class="sources">{% for s in srcs %}<li><a href="{{ s.url }}" rel="noopener noreferrer" target="_blank">{{ s }}</a>{% if s.is_official %} <span class="badge badge--outline">Officielle</span>{% endif %}</li>{% endfor %}</ul>
+        {% else %}<p class="muted">Aucune source rattachée.</p>{% endif %}{% endwith %}
+        <p class="muted small">{% if opp.last_verified_at %}Dernière vérification le {{ opp.last_verified_at|date:"j F Y" }}.{% else %}Pas encore vérifiée.{% endif %}</p>
+      </section>
+      <p class="muted small">Sirakoura indique ce que l'établissement a publié. Une correspondance avec votre profil n'est jamais une garantie d'éligibilité : vérifiez toujours auprès de l'établissement.</p>
+    </aside>
+  </div>
+</article>
+{% endblock %}

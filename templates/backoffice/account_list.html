@@ -13,7 +13,7 @@
   {% if user.is_team_admin %}<a href="?type=equipe"{% if kind == "equipe" %} aria-current="page"{% endif %}>Équipe</a>{% endif %}
 </nav>
 {% if page.object_list %}
-<div class="table-wrap"><table class="table">
+<div class="table-wrap" tabindex="0"><table class="table">
   <thead><tr><th scope="col">Nom</th><th scope="col">E-mail</th><th scope="col">État</th><th scope="col">Créé le</th></tr></thead>
   <tbody>{% for a in page.object_list %}
     <tr><td><a href="{% url 'backoffice:account_detail' a.pk %}">{{ a.full_name|default:"(sans nom)" }}</a></td><td>{{ a.email }}</td>

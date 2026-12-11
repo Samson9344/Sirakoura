@@ -35,3 +35,7 @@ adaptateurs factices sont utilisés.
 ## Signaler un problème
 
 Contactez l'équipe Minara directement ; ne publiez pas de détail dans un ticket public.
+
+## Matrice des permissions (lot F)
+
+`tests/test_permissions.py` lit toutes les routes de `/gestion/` et de l'espace étudiant dans le routeur, puis vérifie chaque profil. Un anonyme est renvoyé vers la connexion. Un étudiant reçoit 403. Un membre de l'équipe sans TOTP vérifié est renvoyé vers la double authentification. Un membre de l'équipe sans rôle reçoit 403. Un éditeur reçoit 403 sur les routes réservées aux administrateurs, et n'est refusé nulle part ailleurs. Une nouvelle route est couverte d'office.

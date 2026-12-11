@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Mon compte{% endblock %}
+{% block content %}
+<section class="stack"><p class="eyebrow">Mon espace</p><h1>Mon compte</h1>{% include "students/_nav.html" %}</section>
+<div class="grid-2">
+  <section class="card stack"><h2>Connexion</h2><p class="muted">{{ user.email }}</p><a class="btn btn--secondary" href="{% url 'accounts:password_change' %}">Changer mon mot de passe</a></section>
+  <section class="card stack"><h2>Supprimer mon compte</h2>
+    {% if existing %}<p>Demande envoyée le {{ existing.created_at|date:"j F Y" }}. L'équipe Minara la traitera et supprimera vos données personnelles.</p>
+    {% else %}<p class="muted">Votre demande est transmise à l'équipe Minara, qui supprime ensuite votre profil, vos préférences et vos favoris.</p>
+    <form method="post" class="stack">{% csrf_token %}{% for field in form %}{% include "partials/field.html" %}{% endfor %}<button class="btn btn--danger" type="submit">Demander la suppression</button></form>{% endif %}
+  </section>
+</div>
+{% endblock %}

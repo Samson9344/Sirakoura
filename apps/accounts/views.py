@@ -45,12 +45,6 @@ def activate(request, token):
     return render(request, "accounts/activation.html", {"form": form, "activation": activation})
 
 
-@login_required
-def space(request):
-    # Le profil, les favoris et les retours arrivent au lot D.
-    return render(request, "accounts/space.html")
-
-
 class PasswordChangeView(auth_views.PasswordChangeView):
     template_name = "accounts/password_change.html"
     form_class = CarnetPasswordChangeForm

@@ -1,0 +1,45 @@
+{% extends "backoffice/base.html" %}
+{% block title %}{{ opp.official_title }}{% endblock %}
+{% block content %}
+<header class="stack">
+  <p class="eyebrow"><a href="{% url 'backoffice:opportunity_list' %}">Opportunités</a></p>
+  <div class="cluster">{% include "backoffice/catalog/_pub_badge.html" with s=opp.status %}{% if opp.is_demo %}<span class="badge badge--warn">Fictif</span>{% endif %}</div>
+  <h1>{{ opp.official_title }}</h1>
+  <p class="muted">{{ opp.program }} · {{ opp.campaign }} · {% if opp.pathway %}{{ opp.get_pathway_display }}{% else %}voie non classée{% endif %}</p>
+  <div class="cluster">
+    <a class="btn btn--secondary" href="{% url 'backoffice:opportunity_edit' opp.pk %}">Modifier</a>
+    <a class="btn btn--secondary" href="{% url 'backoffice:opportunity_events' opp.pk %}">Échéances</a>
+    {% if opp.status == "published" or opp.status == "expired" %}<a class="btn btn--ghost" href="{{ opp.get_absolute_url }}">Voir la fiche publique</a>{% endif %}
+  </div>
+</header>
+<section class="card stack">
+  <h2>Publication</h2>
+  <p class="muted">{% if opp.last_verified_at %}Vérifiée le {{ opp.last_verified_at|date:"d/m/Y H:i" }}{% if opp.last_verified_by %} par {{ opp.last_verified_by.email }}{% endif %}.{% else %}Jamais vérifiée.{% endif %} Une opportunité n'est visible du public qu'une fois publiée, et seulement si elle cite au moins une source.</p>
+  <div class="cluster">
+    {% if opp.status == "draft" or opp.status == "review" %}<form method="post" action="{% url 'backoffice:opportunity_action' opp.pk 'publier' %}">{% csrf_token %}<button class="btn btn--primary">Publier</button></form>{% endif %}
+    {% if opp.status == "draft" %}<form method="post" action="{% url 'backoffice:opportunity_action' opp.pk 'verification' %}">{% csrf_token %}<button class="btn btn--secondary">Passer en vérification</button></form>{% endif %}
+    <form method="post" action="{% url 'backoffice:opportunity_action' opp.pk 'verifiee' %}">{% csrf_token %}<button class="btn btn--secondary">Marquer vérifiée aujourd'hui</button></form>
+    {% if opp.status == "published" %}<form method="post" action="{% url 'backoffice:opportunity_action' opp.pk 'brouillon' %}">{% csrf_token %}<button class="btn btn--ghost">Dépublier</button></form>{% endif %}
+    {% if opp.status != "archived" %}<form method="post" action="{% url 'backoffice:opportunity_action' opp.pk 'archiver' %}">{% csrf_token %}<button class="btn btn--danger">Archiver</button></form>{% endif %}
+  </div>
+</section>
+<div class="grid-2">
+  <section class="card stack">
+    <h2>Sources</h2>
+    {% if sources %}<ul class="sources">{% for s in sources %}<li><a href="{{ s.url }}" rel="noopener noreferrer" target="_blank">{{ s }}</a> <span class="muted">· {{ s.get_kind_display }}{% if s.is_official %} · officielle{% endif %}</span></li>{% endfor %}</ul>{% else %}<p class="muted">Aucune source : la publication est bloquée.</p>{% endif %}
+    <form method="post" action="{% url 'backoffice:opportunity_source_add' opp.pk %}" class="stack">{% csrf_token %}
+      {% for field in source_form %}{% include "partials/field.html" %}{% endfor %}
+      <button class="btn btn--secondary" type="submit">Ajouter la source</button></form>
+  </section>
+  <section class="card stack">
+    <h2>Provenance des champs</h2>
+    <table class="table"><tbody>{% for key, label, p in tracked %}<tr><td>{{ label }}</td><td>{% include "partials/prov_badge.html" %}</td><td><a href="{% url 'backoffice:opportunity_provenance' opp.pk key %}">Modifier</a></td></tr>{% endfor %}</tbody></table>
+  </section>
+</div>
+<section class="stack">
+  <h2>Échéances</h2>
+  {% if events %}<div class="table-wrap" tabindex="0"><table class="table"><thead><tr><th>Date</th><th>Catégorie</th><th>Intitulé</th><th>Validation</th></tr></thead>
+  <tbody>{% for e in events %}<tr><td>{{ e.start|date:"d/m/Y" }}{% if e.end %} → {{ e.end|date:"d/m/Y" }}{% endif %}</td><td><span class="legend__item cat--{{ e.category }}">{{ e.get_category_display }}</span></td><td>{{ e.title }}{% if e.is_expired %} <span class="badge badge--expired">Passée</span>{% endif %}</td><td>{{ e.get_validation_display }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<p class="muted">Aucune échéance : la fiche affichera « Dates non communiquées ».</p>{% endif %}
+</section>
+{% endblock %}

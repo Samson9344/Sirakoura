@@ -1,0 +1,26 @@
+# Caddy devant Sirakoura (serveur OCI). TLS automatique via Let's Encrypt.
+# Le domaine et l'e-mail ACME viennent de l'environnement (/etc/sirakoura/.env).
+{
+	email {$ACME_EMAIL}
+}
+
+{$SIRAKOURA_DOMAIN:sirakoura.exemple.test} {
+	encode zstd gzip
+
+	# Les fichiers statiques sont servis par Whitenoise (empreintes, cache long).
+	reverse_proxy web:8000 {
+		header_up X-Forwarded-Proto {scheme}
+	}
+
+	# Les en-têtes de sécurité (CSP, HSTS, etc.) sont posés par Django : on n'en rajoute pas ici.
+	header -Server
+
+	request_body {
+		max_size 5MB
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

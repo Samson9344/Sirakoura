@@ -1,0 +1,20 @@
+{% extends "backoffice/base.html" %}
+{% block title %}Échéances{% endblock %}
+{% block content %}
+<header class="stack"><p class="eyebrow"><a href="{% url 'backoffice:opportunity_detail' opp.pk %}">{{ opp.official_title }}</a></p><h1>Échéances</h1>
+<p class="muted">Saisissez uniquement des dates publiées par l'établissement pour cette campagne. Une date vérifiée doit citer sa source.</p></header>
+<form method="post" class="stack" novalidate>
+  {% csrf_token %}{{ formset.management_form }}
+  {% for e in formset.non_form_errors %}<p class="message message--error">{{ e }}</p>{% endfor %}
+  {% for form in formset %}
+  <fieldset class="card event-form">
+    <legend>{% if form.instance.pk %}{{ form.instance }}{% else %}Nouvelle échéance{% endif %}</legend>
+    {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+    {% include "partials/form_errors.html" %}
+    <div class="form-grid">{% for field in form.visible_fields %}{% if field.name != "DELETE" %}{% include "partials/field.html" %}{% endif %}{% endfor %}</div>
+    {% if form.instance.pk %}<label class="cluster">{{ form.DELETE }} Supprimer cette échéance</label>{% endif %}
+  </fieldset>
+  {% endfor %}
+  <div class="cluster"><button class="btn btn--primary" type="submit">Enregistrer</button><a class="btn btn--ghost" href="{% url 'backoffice:opportunity_detail' opp.pk %}">Annuler</a></div>
+</form>
+{% endblock %}

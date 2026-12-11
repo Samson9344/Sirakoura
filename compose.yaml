@@ -13,7 +13,7 @@ services:
   web:
     <<: *app
     command: sh -c "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"
-    ports: ["127.0.0.1:8000:8000"]
+    ports: ["127.0.0.1:${SIRAKOURA_PORT:-8000}:8000"]
     volumes: [".:/app"]
     mem_limit: 768m
 
@@ -32,7 +32,7 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-sirakoura}
       POSTGRES_USER: ${POSTGRES_USER:-sirakoura}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?définissez POSTGRES_PASSWORD dans .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?créez .env avec ./scripts/init-env.sh (voir README)}
     volumes: ["pgdata:/var/lib/postgresql/data"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]

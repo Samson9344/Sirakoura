@@ -1,0 +1,8 @@
+{% extends "backoffice/base.html" %}
+{% block title %}Formations{% endblock %}
+{% block content %}
+<header class="cluster cluster--between"><div class="stack"><p class="eyebrow"><a href="{% url 'backoffice:opportunity_list' %}">Catalogue</a></p><h1>Formations</h1></div><a class="btn btn--primary" href="{% url 'backoffice:program_create' %}">Nouvelle formation</a></header>
+{% if programs %}<div class="table-wrap" tabindex="0"><table class="table"><thead><tr><th>Intitulé</th><th>Établissement</th><th>Niveau</th><th>Domaine</th><th>Opportunités</th></tr></thead>
+<tbody>{% for p in programs %}<tr><td><a href="{% url 'backoffice:program_edit' p.pk %}">{{ p.title }}</a></td><td>{{ p.institution.short_name }}</td><td>{{ p.get_level_display }}</td><td>{{ p.domain }}</td><td>{{ p.n }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty"><p class="empty__title">Aucune formation.</p></div>{% endif %}
+{% endblock %}

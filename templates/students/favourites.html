@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Mes favoris{% endblock %}
+{% block content %}
+<section class="stack"><p class="eyebrow">Mon espace</p><h1>Mes favoris</h1>{% include "students/_nav.html" %}</section>
+{% if cards %}<div class="card-grid">{% for opp, state in cards %}{% include "partials/opportunity_card.html" %}{% endfor %}</div>
+{% else %}<div class="empty"><p class="empty__title">Aucun favori pour l'instant.</p><p class="muted">Depuis une fiche, utilisez « Ajouter à mes favoris ».</p></div>{% endif %}
+{% endblock %}
