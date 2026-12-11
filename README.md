@@ -43,6 +43,14 @@ uv run python manage.py runserver
 d'activation à usage unique (72 h). Ouvrez-le, choisissez un mot de passe, puis configurez la
 double authentification demandée à l'entrée de `/gestion/`.
 
+Lien perdu ou expiré, mot de passe non enregistré, téléphone TOTP perdu :
+
+```bash
+docker compose exec web python manage.py issue_link vous@exemple.ma               # nouveau lien
+docker compose exec web python manage.py issue_link vous@exemple.ma --reset-totp  # + nouveau QR code
+docker compose exec web python manage.py axes_reset_username vous@exemple.ma      # après 5 échecs
+```
+
 ## Données de démonstration
 
 ```bash

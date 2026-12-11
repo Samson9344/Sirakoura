@@ -26,7 +26,8 @@ class Command(BaseCommand):
     def handle(self, *args, email, nom, base_url, **options):
         if User.objects.filter(groups__name=ROLE_ADMIN).exists():
             raise CommandError(
-                "Un administrateur existe déjà : créez les suivants depuis /gestion/."
+                "Un administrateur existe déjà. Lien perdu, expiré ou mot de passe non "
+                "enregistré : python manage.py issue_link <email> (--reset-totp si besoin)."
             )
         if User.objects.filter(email__iexact=email).exists():
             raise CommandError("Un compte existe déjà avec cette adresse.")
