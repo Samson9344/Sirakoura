@@ -21,3 +21,6 @@ Chaque décision indique si elle a été validée par Minara ou prise par défau
 | 15 | Service worker sans cache des pages : jamais d'échéance périmée affichée hors ligne | Par défaut, conforme au cahier |
 | 16 | Niveaux acceptés stockés en liste d'entiers (JSON) ; diplômes et spécialités en relations vers des référentiels administrables | Par défaut |
 | 17 | Un intervalle de dates n'est montré qu'à ses extrémités dans la grille, pour ne pas la saturer | Par défaut |
+| 18 | Pertinence par règles explicites, sans IA : une préférence n'atténue jamais, un critère inconnu reste neutre | Par défaut, conforme au cahier |
+| 19 | Suppression de compte : demande de l'étudiant, exécution par un administrateur ; les retours sont conservés sans auteur | Par défaut |
+| 20 | Retirer une source fait repasser les champs qu'elle justifiait en « à vérifier » | Par défaut |

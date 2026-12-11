@@ -23,7 +23,19 @@ En production, Caddy termine TLS devant `web` (documenté au lot F, non exécut�
 | `apps.catalog` | Référentiels, établissements, formations, campagnes, opportunités, événements ; filtres, calendrier, expiration |
 | `apps.provenance` | `SourceRecord`, `FieldProvenance` (statut par champ : vérifié, à vérifier, contradictoire, non communiqué, non applicable, expiré) |
 
-Lots suivants : `students` (D), `monitoring` (E).
+| `apps.students` | Profil académique, préférences, favoris, demande de suppression ; `relevance.py` |
+| `apps.feedback` | Retours des étudiants et leur traitement |
+
+Lot suivant : `monitoring` (E).
+
+## Pertinence (lot D)
+
+`apps/students/relevance.py` : fonction pure `relevance(ProfileFacts, OpportunityFacts)`.
+Critères réglementaires publiés (diplôme, spécialité, niveau) → correspond / ne correspond pas /
+inconnu. Préférences (domaine, spécialité d'intérêt, ville, voie, secteur) → peuvent seulement
+mettre en avant. Résultat : mis en avant, neutre ou moins pertinent, avec la liste des raisons
+affichée dans le panneau. Un critère inconnu n'atténue jamais ; aucun verdict d'éligibilité.
+La personnalisation (`?perso=1`) n'ajoute ni ne retire d'événement.
 
 ## Règles du catalogue
 

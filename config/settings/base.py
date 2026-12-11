@@ -29,6 +29,8 @@ INSTALLED_APPS = [
     "apps.backoffice",
     "apps.catalog",
     "apps.provenance",
+    "apps.students",
+    "apps.feedback",
 ]
 
 MIDDLEWARE = [

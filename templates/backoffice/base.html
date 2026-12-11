@@ -8,6 +8,8 @@
     <a href="{{ accounts_url }}"{% if "/gestion/comptes/" in request.path %} aria-current="page"{% endif %}>{% include "partials/icon.html" with name="users" %}Comptes</a>
     {% url 'backoffice:opportunity_list' as catalog_url %}
     <a href="{{ catalog_url }}"{% if "/gestion/catalogue/" in request.path or "/gestion/etablissements/" in request.path or "/gestion/formations/" in request.path %} aria-current="page"{% endif %}>{% include "partials/icon.html" with name="book" %}Catalogue</a>
+    {% url 'backoffice:feedback_list' as fb_url %}
+    <a href="{{ fb_url }}"{% if "/gestion/retours/" in request.path %} aria-current="page"{% endif %}>{% include "partials/icon.html" with name="send" %}Retours</a>
     <span class="bo__soon">{% include "partials/icon.html" with name="radar" %}Veille <small>(lot E)</small></span>
     <div class="bo__spacer"></div>
     <p class="bo__who">{{ user.full_name|default:user.email }}<br><small>{% if user.is_team_admin %}Administrateur{% else %}Éditeur{% endif %}</small></p>

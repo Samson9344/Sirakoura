@@ -3,14 +3,23 @@
   <header class="cal__head">
     <h2 id="titre-calendrier" class="cal__title">Calendrier · <span class="cal__month">{{ cal.label }}</span></h2>
     <nav class="cluster" aria-label="Changer de mois">
-      <a class="btn btn--ghost btn--sm" href="?mois={{ cal.prev }}" rel="nofollow">← <span class="visually-hidden">Mois précédent</span></a>
-      <a class="btn btn--ghost btn--sm" href="?">Aujourd'hui</a>
-      <a class="btn btn--ghost btn--sm" href="?mois={{ cal.next }}" rel="nofollow"><span class="visually-hidden">Mois suivant</span> →</a>
+      <a class="btn btn--ghost btn--sm" href="?mois={{ cal.prev }}{% if personalised %}&amp;perso=1{% endif %}" rel="nofollow">← <span class="visually-hidden">Mois précédent</span></a>
+      <a class="btn btn--ghost btn--sm" href="?{% if personalised %}perso=1{% endif %}">Aujourd'hui</a>
+      <a class="btn btn--ghost btn--sm" href="?mois={{ cal.next }}{% if personalised %}&amp;perso=1{% endif %}" rel="nofollow"><span class="visually-hidden">Mois suivant</span> →</a>
     </nav>
   </header>
   <ul class="legend" aria-label="Catégories">
     {% for value, label in categories %}<li class="legend__item cat--{{ value }}">{% include "partials/icon.html" with name=category_meta|get:value|get:"icon" %}{{ label }}</li>{% endfor %}
   </ul>
+  {% if can_personalise %}
+  <div class="perso{% if personalised %} perso--on{% endif %}">
+    <a class="switch" role="switch" aria-checked="{% if personalised %}true{% else %}false{% endif %}" href="?mois={{ cal.current }}{% if not personalised %}&amp;perso=1{% endif %}">
+      <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+      Personnaliser selon mon profil
+    </a>
+    <p class="perso__note">{% if personalised %}{% if has_profile %}<strong>Mode personnalisé.</strong> Les échéances qui correspondent à votre profil ou à vos préférences sont mises en avant ; les autres restent visibles, atténuées. Ce n'est pas un avis d'éligibilité.{% else %}Complétez <a href="{% url 'students:profile' %}">votre profil</a> pour activer la mise en avant.{% endif %}{% else %}Mode normal : toutes les échéances avec leur apparence habituelle.{% endif %}</p>
+  </div>
+  {% endif %}
   <div class="cal__body{% if selected_event %} cal__body--panel{% endif %}">
     <table class="cal__grid">
       <thead><tr>{% for d in cal.weekdays %}<th scope="col">{{ d }}</th>{% endfor %}</tr></thead>
@@ -18,15 +27,15 @@
         <td class="cal__day{% if not day.in_month %} cal__day--out{% endif %}{% if day.is_today %} cal__day--today{% endif %}">
           <span class="cal__num"{% if day.is_today %} aria-current="date"{% endif %}>{{ day.date.day }}</span>
           {% for e in day.events %}
-            <a class="chip cat--{{ e.category }}{% if e.is_expired %} chip--expired{% endif %}{% if selected_event.pk == e.pk %} chip--selected{% endif %}" href="?mois={{ cal.current }}&evenement={{ e.pk }}#panneau" title="{{ e.title }}">
-              {% include "partials/icon.html" with name=category_meta|get:e.category|get:"icon" %}<span>{{ e.opportunity.program.institution.short_name }} · {{ e.title }}</span>
+            <a class="chip cat--{{ e.category }}{% if e.is_expired %} chip--expired{% endif %}{% if selected_event.pk == e.pk %} chip--selected{% endif %}{% if e.relevance %} chip--{{ e.relevance.level }}{% endif %}" href="?mois={{ cal.current }}&amp;evenement={{ e.pk }}{% if personalised %}&amp;perso=1{% endif %}#panneau" title="{{ e.title }}">
+              {% include "partials/icon.html" with name=category_meta|get:e.category|get:"icon" %}<span>{{ e.opportunity.program.institution.short_name }} · {{ e.title }}</span>{% if e.relevance.level == "highlight" %}<span class="visually-hidden"> (mis en avant)</span>{% elif e.relevance.level == "dim" %}<span class="visually-hidden"> (moins pertinent)</span>{% endif %}
             </a>
           {% endfor %}
         </td>{% endfor %}</tr>{% endfor %}</tbody>
     </table>
     <ol class="agenda" aria-label="Échéances du mois">
       {% for day in cal.agenda %}<li class="agenda__day"><p class="agenda__date">{{ day.date|date:"l j F" }}</p>
-        {% for e in day.events %}<a class="chip cat--{{ e.category }}{% if e.is_expired %} chip--expired{% endif %}" href="?mois={{ cal.current }}&evenement={{ e.pk }}#panneau">{% include "partials/icon.html" with name=category_meta|get:e.category|get:"icon" %}<span>{{ e.opportunity.program.institution.short_name }} · {{ e.title }}</span></a>{% endfor %}
+        {% for e in day.events %}<a class="chip cat--{{ e.category }}{% if e.is_expired %} chip--expired{% endif %}{% if e.relevance %} chip--{{ e.relevance.level }}{% endif %}" href="?mois={{ cal.current }}&amp;evenement={{ e.pk }}{% if personalised %}&amp;perso=1{% endif %}#panneau">{% include "partials/icon.html" with name=category_meta|get:e.category|get:"icon" %}<span>{{ e.opportunity.program.institution.short_name }} · {{ e.title }}</span></a>{% endfor %}
       </li>{% empty %}<li class="empty"><p class="empty__title">Aucune échéance publiée ce mois-ci.</p><p class="muted">Seules les dates vérifiées et publiées par l'équipe apparaissent ici.</p></li>{% endfor %}
     </ol>
     {% if selected_event %}{% with e=selected_event %}
@@ -37,8 +46,11 @@
       {% if e.is_expired %}<p class="badge badge--expired">Date passée</p>{% endif %}
       <p><strong>{{ e.opportunity.official_title }}</strong><br><span class="muted">{{ e.opportunity.program.institution.name }} · {{ e.opportunity.campaign }}</span></p>
       {% if e.details %}<p>{{ e.details|linebreaksbr }}</p>{% endif %}
+      {% if e.relevance %}<div class="reasons"><p class="reasons__title">{{ e.relevance.label }} : pourquoi ?</p>
+        <ul>{% for r in e.relevance.reasons %}<li class="reason reason--{{ r.outcome }}">{% if r.outcome == "match" %}✓{% elif r.outcome == "mismatch" %}✕{% else %}?{% endif %} {{ r.text }}</li>{% endfor %}</ul>
+        <p class="muted small">Indication prudente, pas une décision d'admissibilité.</p></div>{% endif %}
       <p class="muted small">{% if e.validation == "verified" %}Date vérifiée{% else %}Date à vérifier{% endif %}{% if e.source %} · <a href="{{ e.source.url }}" rel="noopener noreferrer" target="_blank">source</a>{% endif %}</p>
-      <div class="cluster"><a class="btn btn--primary" href="{{ e.opportunity.get_absolute_url }}">Voir la fiche</a><a class="btn btn--ghost" href="?mois={{ cal.current }}">Fermer</a></div>
+      <div class="cluster"><a class="btn btn--primary" href="{{ e.opportunity.get_absolute_url }}">Voir la fiche</a><a class="btn btn--ghost" href="?mois={{ cal.current }}{% if personalised %}&amp;perso=1{% endif %}">Fermer</a></div>
     </aside>
     {% endwith %}{% endif %}
   </div>

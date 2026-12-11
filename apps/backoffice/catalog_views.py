@@ -189,6 +189,9 @@ def opportunity_action(request, pk, action):
     elif action in ACTIONS:
         status, message = ACTIONS[action]
         if status == "published":
+            if opp.status not in ("draft", "review"):
+                messages.error(request, "Seul un brouillon ou une fiche en vérification se publie.")
+                return redirect("backoffice:opportunity_detail", pk=pk)
             if not opp.sources.exists():
                 messages.error(request, "Ajoutez au moins une source avant de publier.")
                 return redirect("backoffice:opportunity_detail", pk=pk)

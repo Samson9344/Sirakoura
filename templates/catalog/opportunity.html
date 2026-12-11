@@ -60,6 +60,11 @@
 
     <aside class="stack opp__aside">
       {% if opp.apply_url and state != 'historic' and state != 'closed' %}<a class="btn btn--primary btn--block" href="{{ opp.apply_url }}" rel="noopener noreferrer" target="_blank">Candidater sur le site officiel</a>{% endif %}
+      {% if user.is_authenticated and not user.is_staff %}
+      <form method="post" action="{% url 'students:toggle_favourite' opp.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+        <button class="btn btn--secondary btn--block save-btn" type="submit" aria-pressed="{% if is_saved %}true{% else %}false{% endif %}">{% if is_saved %}Retirer de mes favoris{% else %}Ajouter à mes favoris{% endif %}</button></form>
+      <a class="small" href="{% url 'students:feedback' %}?fiche={{ opp.pk }}">Signaler une erreur sur cette fiche</a>
+      {% endif %}
       <section class="card stack" aria-labelledby="t-sources">
         <h2 id="t-sources" class="h3">Sources</h2>
         {% with srcs=opp.sources.all %}{% if srcs %}<ul class="sources">{% for s in srcs %}<li><a href="{{ s.url }}" rel="noopener noreferrer" target="_blank">{{ s }}</a>{% if s.is_official %} <span class="badge badge--outline">Officielle</span>{% endif %}</li>{% endfor %}</ul>

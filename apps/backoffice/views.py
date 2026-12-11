@@ -18,6 +18,9 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from apps.accounts.models import ActivationToken, User
 from apps.audit.models import AuditEvent
+from apps.catalog.models import AdmissionOpportunity
+from apps.feedback.models import Feedback
+from apps.students.models import DeletionRequest
 
 from .forms import AccountStatusForm, StaffCreateForm, StudentCreateForm, TotpConfirmForm
 from .permissions import team_admin, team_member
@@ -34,6 +37,12 @@ def dashboard(request):
                 password__startswith=UNUSABLE_PASSWORD_PREFIX
             ).count(),
         },
+        "catalog": {
+            "published": AdmissionOpportunity.objects.published().count(),
+            "drafts": AdmissionOpportunity.objects.filter(status__in=["draft", "review"]).count(),
+        },
+        "feedback_new": Feedback.objects.filter(status=Feedback.Status.NEW).count(),
+        "deletions": DeletionRequest.objects.filter(handled_at__isnull=True).count(),
         "recent_events": AuditEvent.objects.select_related("actor")[:8],
     }
     return render(request, "backoffice/dashboard.html", context)

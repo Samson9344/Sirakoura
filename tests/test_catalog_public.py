@@ -169,3 +169,25 @@ def test_pwa_assets(client):
     body = sw.content.decode()
     assert "/hors-ligne/" in body and "__PRECACHE__" not in body
     assert "jamais de dates" in client.get("/hors-ligne/").content.decode()
+
+
+def test_deleting_source_downgrades_verified_field():
+    opp = make_opportunity(acronym="DEL")
+    source = opp.sources.first()
+    ct = ContentType.objects.get_for_model(opp)
+    prov = FieldProvenance.objects.create(
+        content_type=ct, object_id=opp.pk, field_name="conditions", status="verified", source=source
+    )
+    source.delete()
+    prov.refresh_from_db()
+    assert prov.status == "to_check" and prov.source is None
+
+
+def test_deleting_opportunity_removes_its_provenance():
+    opp = make_opportunity(acronym="ORP")
+    ct = ContentType.objects.get_for_model(opp)
+    FieldProvenance.objects.create(
+        content_type=ct, object_id=opp.pk, field_name="fees", status="not_published"
+    )
+    opp.delete()
+    assert not FieldProvenance.objects.filter(content_type=ct).exists()

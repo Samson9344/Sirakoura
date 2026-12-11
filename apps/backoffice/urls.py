@@ -1,6 +1,7 @@
 from django.urls import path
 
 from . import catalog_views as cv
+from . import student_views as sv
 from . import views
 
 app_name = "backoffice"
@@ -34,4 +35,9 @@ urlpatterns = [
     path("formations/", cv.program_list, name="program_list"),
     path("formations/nouvelle/", cv.program_form, name="program_create"),
     path("formations/<int:pk>/", cv.program_form, name="program_edit"),
+    path("retours/", sv.feedback_list, name="feedback_list"),
+    path("retours/<int:pk>/statut/", sv.feedback_status, name="feedback_status"),
+    path("comptes/<int:pk>/profil/", sv.student_profile, name="student_profile"),
+    path("suppressions/", sv.deletion_requests, name="deletion_requests"),
+    path("suppressions/<int:pk>/traiter/", sv.deletion_handle, name="deletion_handle"),
 ]

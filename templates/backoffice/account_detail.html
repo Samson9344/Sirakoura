@@ -13,6 +13,7 @@
   <p class="secret-link" id="lien-secret">{{ issued.url }}</p>
 </section>
 {% endif %}
+{% if not account.is_staff %}<p><a class="btn btn--secondary" href="{% url 'backoffice:student_profile' account.pk %}">Préremplir ou corriger le profil académique</a></p>{% endif %}
 <div class="grid-2">
   <section class="card stack">
     <h2>État du compte</h2>

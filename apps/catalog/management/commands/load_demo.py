@@ -185,7 +185,7 @@ class Command(BaseCommand):
             )
             for campaign, shift in ((current, 0), (past, -365)):
                 is_past = campaign.is_archived
-                entry = 3 if level == 5 else level
+                entry = 4 if title.startswith("Master") else 3
                 opp = AdmissionOpportunity.objects.create(
                     program=program,
                     campaign=campaign,

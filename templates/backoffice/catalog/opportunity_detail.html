@@ -16,7 +16,7 @@
   <h2>Publication</h2>
   <p class="muted">{% if opp.last_verified_at %}Vérifiée le {{ opp.last_verified_at|date:"d/m/Y H:i" }}{% if opp.last_verified_by %} par {{ opp.last_verified_by.email }}{% endif %}.{% else %}Jamais vérifiée.{% endif %} Une opportunité n'est visible du public qu'une fois publiée, et seulement si elle cite au moins une source.</p>
   <div class="cluster">
-    {% if opp.status != "published" %}<form method="post" action="{% url 'backoffice:opportunity_action' opp.pk 'publier' %}">{% csrf_token %}<button class="btn btn--primary">Publier</button></form>{% endif %}
+    {% if opp.status == "draft" or opp.status == "review" %}<form method="post" action="{% url 'backoffice:opportunity_action' opp.pk 'publier' %}">{% csrf_token %}<button class="btn btn--primary">Publier</button></form>{% endif %}
     {% if opp.status == "draft" %}<form method="post" action="{% url 'backoffice:opportunity_action' opp.pk 'verification' %}">{% csrf_token %}<button class="btn btn--secondary">Passer en vérification</button></form>{% endif %}
     <form method="post" action="{% url 'backoffice:opportunity_action' opp.pk 'verifiee' %}">{% csrf_token %}<button class="btn btn--secondary">Marquer vérifiée aujourd'hui</button></form>
     {% if opp.status == "published" %}<form method="post" action="{% url 'backoffice:opportunity_action' opp.pk 'brouillon' %}">{% csrf_token %}<button class="btn btn--ghost">Dépublier</button></form>{% endif %}

@@ -209,3 +209,36 @@
 .event-form legend { font-weight: 600; padding: 0 var(--s-2); }
 .field ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); }
 .field ul label { display: inline-flex; gap: 6px; align-items: center; font-size: var(--fs-sm); }
+
+/* ---------- Lot D : personnalisation ---------- */
+.perso { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-5); padding: var(--s-3) var(--s-4); border: 1px solid var(--c-line); border-radius: var(--r-md); background: var(--c-paper-raised); }
+.perso--on { border-color: var(--c-terracotta); background: #FBEFE8; }
+.perso__note { margin: 0; font-size: var(--fs-sm); color: var(--c-text-2); flex: 1; min-width: 240px; }
+.switch { display: inline-flex; align-items: center; gap: var(--s-3); font-weight: 600; color: var(--c-ink); text-decoration: none; min-height: 44px; }
+.switch__track { width: 44px; height: 26px; border-radius: 13px; background: #CFC6B4; position: relative; transition: background .15s; }
+.switch__thumb { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--c-white); transition: left .15s; }
+.perso--on .switch__track { background: var(--c-terracotta); }
+.perso--on .switch__thumb { left: 21px; }
+.chip--highlight { box-shadow: 0 0 0 2px var(--cat); font-weight: 600; }
+.chip--highlight::after { content: "★"; margin-left: auto; color: var(--cat); }
+.chip--dim { opacity: .4; filter: saturate(.3); }
+.reasons { background: var(--c-paper-raised); border-radius: var(--r-md); padding: var(--s-3); }
+.reasons ul { list-style: none; margin: var(--s-2) 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-sm); }
+.reasons__title { margin: 0; font-weight: 600; }
+.reason--match { color: var(--ok-ink); }
+.reason--mismatch { color: var(--err-ink); }
+.reason--unknown { color: var(--c-text-3); }
+.save-btn[aria-pressed="true"] { background: var(--c-terracotta); color: var(--c-white); border-color: var(--c-terracotta); }
+.tabs--sub { border-bottom: 0; }
+.deadlines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2); }
+.deadlines li { display: flex; gap: var(--s-3); align-items: baseline; border-left: 3px solid var(--cat); padding-left: var(--s-3); }
+.deadlines__date { font-family: var(--f-display); font-weight: 600; color: var(--cat); min-width: 56px; }
+.kpi-link { text-decoration: none; color: inherit; } .kpi-link:hover { border-color: var(--c-ink); }
+.field__input--sm { min-height: 36px; width: auto; }
+/* Choix multiples en pastilles */
+.field div:has(> div > label > input[type="checkbox"]), .field div:has(> div > label > input[type="radio"]) { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.field div > div > label:has(input[type="checkbox"]), .field div > div > label:has(input[type="radio"]) { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--c-line-strong); border-radius: var(--r-pill); background: var(--c-white); font-size: var(--fs-sm); cursor: pointer; }
+.field div > div > label:has(input:checked) { background: var(--c-ink); color: var(--c-paper); border-color: var(--c-ink); }
+.field div > div > label:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px; }
+.field div > div > label input { accent-color: var(--c-terracotta); }
+.field > input[type="checkbox"] { align-self: flex-start; width: 20px; height: 20px; accent-color: var(--c-terracotta); }

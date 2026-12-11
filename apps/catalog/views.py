@@ -5,6 +5,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET
 
 from apps.provenance.models import FieldStatus, provenance_map
+from apps.students.relevance import relevance_for
 
 from . import filters
 from .calendar import CATEGORY_META, month_grid, parse_month, public_events
@@ -12,9 +13,28 @@ from .models import CAMPAIGN_STATES, AdmissionEvent, AdmissionOpportunity
 from .rules import TRACKED_OPPORTUNITY_FIELDS
 
 
+def _can_personalise(user):
+    """Seuls les étudiants connectés voient l'interrupteur « Personnaliser »."""
+    return user.is_authenticated and not user.is_staff
+
+
 def _calendar_context(request):
     first = parse_month(request.GET.get("mois"))
-    grid = month_grid(first)
+    can_personalise = _can_personalise(request.user)
+    personalised = can_personalise and request.GET.get("perso") == "1"
+    scores = {}
+
+    def annotate(events):
+        if not personalised:
+            return
+        missing = {
+            e.opportunity_id: e.opportunity for e in events if e.opportunity_id not in scores
+        }
+        scores.update(relevance_for(request.user, missing.values()))
+        for e in events:
+            e.relevance = scores.get(e.opportunity_id)
+
+    grid = month_grid(first, annotate=annotate)
     selected = None
     if (event_id := request.GET.get("evenement", "")).isdigit():
         selected = (
@@ -22,12 +42,21 @@ def _calendar_context(request):
             .filter(pk=int(event_id))
             .first()
         )
+        if selected is not None:
+            annotate([selected])
     return {
         "cal": grid,
         "selected_event": selected,
         "categories": AdmissionEvent.Category.choices,
         "category_meta": CATEGORY_META,
+        "can_personalise": can_personalise,
+        "personalised": personalised,
+        "has_profile": bool(scores) or (personalised and _has_profile(request.user)),
     }
+
+
+def _has_profile(user):
+    return hasattr(user, "profile") or hasattr(user, "preferences")
 
 
 def _cards(qs, today):
@@ -101,11 +130,13 @@ def opportunity(request, slug, year):
         raise Http404
     provenance = provenance_map(opp)
     tracked = [(key, label, provenance.get(key)) for key, label in TRACKED_OPPORTUNITY_FIELDS]
+    is_saved = request.user.is_authenticated and opp.saved_by.filter(user=request.user).exists()
     return render(
         request,
         "catalog/opportunity.html",
         {
             "opp": opp,
+            "is_saved": is_saved,
             "state": opp.campaign_state(),
             "states": CAMPAIGN_STATES,
             "events": list(opp.events.all()),

@@ -60,11 +60,13 @@ def public_events(start, end):
         .exclude(end__lt=start)
         .exclude(end__isnull=True, start__lt=start)
         .select_related("opportunity__program__institution", "opportunity__campaign")
+        .prefetch_related("opportunity__accepted_diplomas", "opportunity__accepted_specialties")
         .order_by("start", "at_time", "pk")
     )
 
 
-def month_grid(first: date, today=None):
+def month_grid(first: date, today=None, annotate=None):
+    """annotate(events) peut enrichir les événements (personnalisation) sans en retirer aucun."""
     today = today or timezone.localdate()
     cal = pycal.Calendar(firstweekday=0)
     days = [
@@ -72,7 +74,10 @@ def month_grid(first: date, today=None):
         for d in cal.itermonthdates(first.year, first.month)
     ]
     by_date = {d.date: d for d in days}
-    for event in public_events(days[0].date, days[-1].date):
+    events = list(public_events(days[0].date, days[-1].date))
+    if annotate:
+        annotate(events)
+    for event in events:
         current = max(event.start, days[0].date)
         last = min(event.end_or_start, days[-1].date)
         # Un intervalle n'est montré qu'à ses extrémités pour ne pas saturer la grille.
