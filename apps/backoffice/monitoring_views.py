@@ -96,8 +96,8 @@ def overview(request):
     )
 
 
-@require_POST
 @team_admin
+@require_POST
 def toggle(request):
     config = MonitoringSettings.load()
     config.enabled = not config.enabled
@@ -168,8 +168,8 @@ def source_detail(request, pk):
     )
 
 
-@require_POST
 @team_member
+@require_POST
 def source_check_now(request, pk):
     source = get_object_or_404(SourceRecord, pk=pk)
     if not MonitoringSettings.load().enabled:
@@ -301,8 +301,8 @@ def discovery_form(request, pk=None):
     )
 
 
-@require_POST
 @team_member
+@require_POST
 def lead_status(request, pk):
     lead = get_object_or_404(DiscoveryLead, pk=pk)
     if (status := request.POST.get("status")) in {"kept", "ignored"}:

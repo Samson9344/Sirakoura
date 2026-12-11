@@ -17,7 +17,7 @@
 <section class="stack">
   <div class="cluster cluster--between"><h2>Activité récente</h2><a class="btn btn--secondary" href="{% url 'backoffice:student_create' %}">Nouveau compte étudiant</a></div>
   {% if recent_events %}
-  <div class="table-wrap"><table class="table">
+  <div class="table-wrap" tabindex="0"><table class="table">
     <thead><tr><th scope="col">Date</th><th scope="col">Action</th><th scope="col">Par</th><th scope="col">Objet</th></tr></thead>
     <tbody>{% for e in recent_events %}<tr><td>{{ e.created_at|date:"d/m/Y H:i" }}</td><td>{{ e.action }}</td><td>{{ e.actor.email|default:"—" }}</td><td>{{ e.target_label|default:"—" }}</td></tr>{% endfor %}</tbody>
   </table></div>

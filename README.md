@@ -76,6 +76,8 @@ Les tests n'utilisent que des données synthétiques (`@exemple.test`).
 - [Décisions d'architecture](docs/ARCHITECTURE_DECISIONS.md)
 - [Sécurité](docs/SECURITY.md)
 - [Système de design Carnet](docs/DESIGN_SYSTEM.md)
+- [Déploiement OCI (préparé, non exécuté)](docs/DEPLOYMENT_OCI.md)
+- [Exploitation : mémoire, tâches, sauvegardes](docs/OPERATIONS.md)
 
 ## Avancement
 
@@ -85,4 +87,4 @@ Les tests n'utilisent que des données synthétiques (`@exemple.test`).
 | C | Catalogue, calendrier public, fiche sourcée, saisie dans /gestion/, PWA | ✅ |
 | D | Espace étudiant : profil, préférences, pertinence explicable, calendrier personnalisé, favoris, retours, demande de suppression | ✅ |
 | E | Veille des sources (factice en local), propositions de mise à jour validées par un humain, découverte encadrée | ✅ |
-| F | Stabilisation, ARM64, documentation OCI | à venir |
+| F | Matrice de permissions, audit d'accessibilité, Caddy, sauvegarde/restauration, documentation OCI (non exécutée) | ✅ |

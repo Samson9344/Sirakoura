@@ -18,7 +18,7 @@
 </head>
 <body class="{% block body_class %}{% endblock %}">
   <a class="skip-link" href="#contenu">Aller au contenu</a>
-  {% if DEMO_MODE %}<div class="demo-banner" role="note">Mode démonstration : les données affichées sont fictives.</div>{% endif %}
+  {% if DEMO_MODE %}<div class="demo-banner" role="region" aria-label="Avertissement">Mode démonstration : les données affichées sont fictives.</div>{% endif %}
   {% block body %}
     {% include "partials/site_header.html" %}
     <main id="contenu" class="container page">

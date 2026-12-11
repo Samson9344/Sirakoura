@@ -21,6 +21,7 @@
   <div class="stack">
     <p class="muted" role="status">{{ page.paginator.count }} opportunité{{ page.paginator.count|pluralize }}{% if active %} correspondant aux filtres{% endif %}</p>
     {% if active %}<ul class="cluster chips-active" aria-label="Filtres actifs">{% for f in filters %}{% if active|get:f.key %}<li><a class="filter-pill" href="{% query_without f.key %}">{{ f.label }} <span aria-hidden="true">×</span><span class="visually-hidden"> (retirer)</span></a></li>{% endif %}{% endfor %}</ul>{% endif %}
+    <h2 class="visually-hidden">Résultats</h2>
     {% if cards %}<div class="card-grid">{% for opp, state in cards %}{% include "partials/opportunity_card.html" %}{% endfor %}</div>
     {% if page.has_other_pages %}<nav class="cluster" aria-label="Pagination">
       {% if page.has_previous %}<a class="btn btn--ghost" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page.previous_page_number }}">Précédent</a>{% endif %}

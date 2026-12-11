@@ -151,8 +151,8 @@ def account_detail(request, pk):
     )
 
 
-@require_POST
 @team_member
+@require_POST
 def account_status(request, pk):
     user = _get_manageable(request, pk)
     if user == request.user:
@@ -173,8 +173,8 @@ def account_status(request, pk):
     return redirect("backoffice:account_detail", pk=pk)
 
 
-@require_POST
 @team_member
+@require_POST
 def account_issue_link(request, pk):
     user = _get_manageable(request, pk)
     if not user.is_active:

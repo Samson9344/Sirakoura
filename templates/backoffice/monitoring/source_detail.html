@@ -16,5 +16,5 @@
   </section>
 </div>
 <section class="stack"><h2>Historique</h2>{% include "backoffice/monitoring/_jobs_table.html" with jobs=jobs %}</section>
-{% if pdfs %}<section class="stack"><h2>PDF candidats</h2><div class="table-wrap"><table class="table"><thead><tr><th>URL</th><th>Score</th><th>Motifs</th><th>État</th></tr></thead><tbody>{% for p in pdfs %}<tr><td class="small">{{ p.url|truncatechars:60 }}</td><td>{{ p.score }}</td><td class="small">{{ p.reasons|join:", " }}</td><td>{{ p.get_status_display }}</td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
+{% if pdfs %}<section class="stack"><h2>PDF candidats</h2><div class="table-wrap" tabindex="0"><table class="table"><thead><tr><th>URL</th><th>Score</th><th>Motifs</th><th>État</th></tr></thead><tbody>{% for p in pdfs %}<tr><td class="small">{{ p.url|truncatechars:60 }}</td><td>{{ p.score }}</td><td class="small">{{ p.reasons|join:", " }}</td><td>{{ p.get_status_display }}</td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
 {% endblock %}

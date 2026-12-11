@@ -38,8 +38,8 @@ def feedback_list(request):
     )
 
 
-@require_POST
 @team_member
+@require_POST
 def feedback_status(request, pk):
     item = get_object_or_404(Feedback, pk=pk)
     if (status := request.POST.get("status")) in Feedback.Status.values:
@@ -88,8 +88,8 @@ def deletion_requests(request):
     return render(request, "backoffice/deletion_requests.html", {"pending": pending})
 
 
-@require_POST
 @team_admin
+@require_POST
 def deletion_handle(request, pk):
     """Supprime le compte et ses données personnelles. Les retours restent, sans auteur."""
     req = get_object_or_404(DeletionRequest, pk=pk, handled_at__isnull=True)

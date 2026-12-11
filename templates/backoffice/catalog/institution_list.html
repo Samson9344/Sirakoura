@@ -2,7 +2,7 @@
 {% block title %}Établissements{% endblock %}
 {% block content %}
 <header class="cluster cluster--between"><div class="stack"><p class="eyebrow"><a href="{% url 'backoffice:opportunity_list' %}">Catalogue</a></p><h1>Établissements</h1></div><a class="btn btn--primary" href="{% url 'backoffice:institution_create' %}">Nouvel établissement</a></header>
-{% if institutions %}<div class="table-wrap"><table class="table"><thead><tr><th>Nom</th><th>Ville</th><th>Statut</th><th>Reconnaissance</th><th>Formations</th></tr></thead>
+{% if institutions %}<div class="table-wrap" tabindex="0"><table class="table"><thead><tr><th>Nom</th><th>Ville</th><th>Statut</th><th>Reconnaissance</th><th>Formations</th></tr></thead>
 <tbody>{% for i in institutions %}<tr><td><a href="{% url 'backoffice:institution_edit' i.pk %}">{{ i }}</a>{% if i.is_demo %} <span class="badge badge--warn">Fictif</span>{% endif %}</td><td>{{ i.city }}</td><td>{{ i.get_sector_display }}</td><td>{{ i.get_recognition_display }}</td><td>{{ i.n }}</td></tr>{% endfor %}</tbody></table></div>
 {% else %}<div class="empty"><p class="empty__title">Aucun établissement.</p></div>{% endif %}
 {% endblock %}

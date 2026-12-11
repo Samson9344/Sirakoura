@@ -85,8 +85,8 @@ def favourites(request):
     return render(request, "students/favourites.html", {"cards": cards, "states": CAMPAIGN_STATES})
 
 
-@require_POST
 @student_required
+@require_POST
 def toggle_favourite(request, pk):
     opp = get_object_or_404(AdmissionOpportunity, pk=pk, status__in=["published", "expired"])
     saved, created = SavedOpportunity.objects.get_or_create(user=request.user, opportunity=opp)

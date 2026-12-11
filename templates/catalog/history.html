@@ -6,6 +6,7 @@
   <h1>Campagnes passées</h1>
   <p class="muted">Ces opportunités sont clôturées. Leurs dates ne valent pas pour une nouvelle campagne.</p>
 </header>
+<h2 class="visually-hidden">Campagnes</h2>
 {% if cards %}<div class="card-grid">{% for opp, state in cards %}{% include "partials/opportunity_card.html" %}{% endfor %}</div>
 {% if page.has_other_pages %}<nav class="cluster" aria-label="Pagination">
   {% if page.has_previous %}<a class="btn btn--ghost" href="?page={{ page.previous_page_number }}">Précédent</a>{% endif %}

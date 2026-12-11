@@ -154,8 +154,8 @@ def opportunity_provenance(request, pk, field):
     )
 
 
-@require_POST
 @team_member
+@require_POST
 def opportunity_source_add(request, pk):
     opp = get_object_or_404(AdmissionOpportunity, pk=pk)
     form = SourceForm(request.POST)
@@ -178,8 +178,8 @@ ACTIONS = {
 }
 
 
-@require_POST
 @team_member
+@require_POST
 def opportunity_action(request, pk, action):
     opp = get_object_or_404(AdmissionOpportunity, pk=pk)
     if action == "verifiee":

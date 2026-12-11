@@ -27,3 +27,6 @@ Chaque décision indique si elle a été validée par Minara ou prise par défau
 | 21 | Veille éteinte par défaut ; adaptateurs factices en local ; appel facturable soumis à trois verrous (clé, variable d'environnement, option admin) et à un quota quotidien | Par défaut, conforme au cahier |
 | 22 | Toute information détectée par la veille passe par une proposition validée par un humain ; aucune écriture directe dans le catalogue | Par défaut, conforme au cahier |
 | 23 | Recul exponentiel après échec (plafonné à 48 h), refroidissement après N échecs consécutifs | Par défaut |
+| 24 | Le contrôle de rôle passe avant le contrôle de méthode HTTP : une personne non autorisée reçoit 403, jamais 405 | Par défaut |
+| 25 | États « passé », « atténué », « clos » rendus par la couleur et le style (barré, pointillés), jamais par l'opacité, pour garder un contraste AA | Par défaut |
+| 26 | Production : Caddy en frontal (TLS automatique), conteneurs en lecture seule sans capacités, sauvegardes pg_dump locales avec rotation | Préparé, non exécuté |
