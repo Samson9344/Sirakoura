@@ -250,3 +250,5 @@
 .compare__new { border-color: var(--c-terracotta); }
 .value { white-space: pre-wrap; font-size: var(--fs-sm); margin: 0; font-family: ui-monospace, monospace; }
 @media (max-width: 760px) { .compare { grid-template-columns: 1fr; } }
+
+.value-big { font-family: var(--f-display); font-size: 1.375rem; color: var(--c-ink); margin: 0; }

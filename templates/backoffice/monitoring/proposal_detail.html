@@ -5,8 +5,8 @@
 <div class="cluster"><span class="badge badge--outline">{{ p.get_kind_display }}</span>{% if p.is_critical %}<span class="badge badge--warn">Champ critique : validation humaine obligatoire</span>{% endif %}{% if p.has_conflict %}<span class="badge badge--err">Contradiction avec une autre proposition</span>{% endif %}<span class="badge badge--mute">{{ p.get_status_display }}</span></div>
 {% if p.opportunity %}<p class="muted">Fiche : <a href="{% url 'backoffice:opportunity_detail' p.opportunity.pk %}">{{ p.opportunity.official_title }}</a></p>{% endif %}</header>
 <div class="compare">
-  <section class="card stack"><h2>Valeur actuelle</h2>{% if p.old_value %}<pre class="value">{{ p.old_value|pprint }}</pre>{% else %}<p class="muted">Aucune (nouvelle information).</p>{% endif %}</section>
-  <section class="card stack compare__new"><h2>Valeur proposée</h2>{% if p.new_value %}<pre class="value">{{ p.new_value|pprint }}</pre>{% else %}<p class="muted">—</p>{% endif %}</section>
+  <section class="card stack"><h2>Valeur actuelle</h2>{% if p.old_value %}<p class="value-big">{{ p.old_value|proposal_value }}</p>{% else %}<p class="muted">Aucune (nouvelle information).</p>{% endif %}</section>
+  <section class="card stack compare__new"><h2>Valeur proposée</h2>{% if p.new_value %}<p class="value-big">{{ p.new_value|proposal_value }}</p>{% else %}<p class="muted">—</p>{% endif %}</section>
 </div>
 <section class="card stack"><h2>Preuve</h2>{% if p.evidence %}<blockquote class="excerpt">{{ p.evidence|linebreaksbr }}</blockquote>{% endif %}{% if p.evidence_location %}<p class="small">Emplacement : {{ p.evidence_location }}</p>{% endif %}{% if p.source %}<p class="small">Source : <a href="{{ p.source.url }}" rel="noopener noreferrer" target="_blank">{{ p.source }}</a></p>{% endif %}</section>
 {% if p.status == "pending" %}

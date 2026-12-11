@@ -33,3 +33,22 @@ def query_without(context, key):
     params.pop("page", None)
     encoded = params.urlencode()
     return f"?{encoded}" if encoded else "?"
+
+
+@register.filter
+def proposal_value(value):
+    """Rend lisible la valeur d'une proposition de veille (date, liste, texte)."""
+    from datetime import date
+
+    if isinstance(value, dict) and "date" in value:
+        try:
+            shown = date.fromisoformat(value["date"]).strftime("%d/%m/%Y")
+        except (TypeError, ValueError):
+            shown = str(value["date"])
+        title = value.get("title")
+        return f"{shown} · {title}" if title else shown
+    if isinstance(value, list):
+        return ", ".join(str(v) for v in value)
+    if isinstance(value, dict):
+        return " · ".join(f"{k} : {v}" for k, v in value.items())
+    return "" if value is None else str(value)

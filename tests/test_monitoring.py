@@ -254,3 +254,13 @@ def test_proposal_decision_flow(editor_client, setup, fake_pages):
 
 def test_editor_cannot_toggle_monitoring(editor_client):
     assert editor_client.post(reverse("backoffice:monitoring_toggle")).status_code == 403
+
+
+def test_proposal_value_is_readable():
+    from apps.catalog.templatetags.carnet import proposal_value
+
+    assert (
+        proposal_value({"date": "2027-02-15", "title": "Date limite"}) == "15/02/2027 · Date limite"
+    )
+    assert proposal_value({"date": "2027-02-15", "id": 3}) == "15/02/2027"
+    assert proposal_value(["DUT", "BTS"]) == "DUT, BTS"
