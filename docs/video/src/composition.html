@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Sirakoura — composition vidéo</title>
+<!--
+  Composition unique des vidéos Sirakoura.
+  ?f=h → 1920×1080 (captures ordinateur), ?f=v → 1080×1920 (captures mobile).
+  window.render(t) dessine l'image à l'instant t (secondes) ; tout est fonction de t, donc déterministe.
+  Les textes, durées et contacts viennent de timeline.json ; les positions des éléments de l'app de captures/rects.json.
+-->
+<style>
+@font-face { font-family: 'Fraunces'; font-style: italic; font-weight: 500; src: url('fonts/fraunces-italic-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 400 600; src: url('fonts/fraunces-normal-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 600; src: url('fonts/inter-normal-latin.woff2') format('woff2'); }
+:root {
+  --paper: #F6F1E7; --paper-raised: #FBF8F1; --ink: #173A2E; --terra: #B4532A; --text: #1F2622; --text3: #5B6159; --line: #DDD3C0;
+  --cand: #B3261E; --cand-bg: #F6DEDA; --exam: #6B3FA0; --exam-bg: #EAE0F5; --res: #2A7449; --res-bg: #DCEFE2; --insc: #C99A06; --insc-bg: #F6EBC6;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--paper); overflow: hidden; }
+#stage { position: relative; overflow: hidden; background: var(--paper); font-family: Inter, sans-serif; color: var(--text); }
+#grain { position: absolute; inset: 0; opacity: .5; pointer-events: none; }
+.abs { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
+.card { overflow: hidden; border-radius: 16px; background: var(--paper); box-shadow: 0 30px 70px -30px rgba(23,58,46,.45), 0 0 0 1px rgba(23,58,46,.10); }
+.card.phone { border-radius: 40px; box-shadow: 0 30px 70px -30px rgba(23,58,46,.55), 0 0 0 10px var(--ink); }
+.layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.layer img { position: absolute; left: 0; top: 0; }
+.layer svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.cursor { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.cursor i { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; background: rgba(23,58,46,.55); border: 3px solid #fff; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+.cursor b { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--terra); }
+.caption { font-family: Fraunces, serif; font-weight: 600; color: var(--ink); text-align: center; letter-spacing: -.01em; line-height: 1.12; }
+.caption em { font-style: italic; font-weight: 500; color: var(--terra); }
+.caption span[data-k] { transition: none; }
+.note { font-family: Inter, sans-serif; color: var(--text3); text-align: center; }
+.mention { font-size: 20px; font-weight: 500; color: #6E5300; background: #F6EBC6; border-radius: 999px; padding: 8px 18px; white-space: nowrap; }
+.chipx { font-family: Inter, sans-serif; font-weight: 500; white-space: nowrap; border-radius: 8px; border-left: 6px solid; padding: 14px 22px; box-shadow: 0 10px 30px -14px rgba(23,58,46,.35); }
+.word { font-family: Fraunces, serif; font-weight: 600; color: var(--ink); letter-spacing: .14em; }
+.slogan { font-family: Fraunces, serif; font-style: italic; font-weight: 500; color: var(--ink); text-align: center; line-height: 1.15; }
+.contact { font-family: Inter, sans-serif; color: var(--text); text-align: center; line-height: 1.6; }
+.contact strong { color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="grain" width="100%" height="100%"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .25  0 0 0 .06 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+</div>
+<script>
+const P = new URLSearchParams(location.search);
+const FMT = P.get('f') === 'v' ? 'v' : 'h';
+const W = FMT === 'h' ? 1920 : 1080, H = FMT === 'h' ? 1080 : 1920;
+const NATIVE = FMT === 'h' ? 'desktop' : 'mobile';
+const OTHER = FMT === 'h' ? 'mobile' : 'desktop';
+const VP = { desktop: { w: 1920, h: 1080 }, mobile: { w: 390, h: 693 } };
+const stage = document.getElementById('stage');
+stage.style.width = W + 'px'; stage.style.height = H + 'px';
+
+// ---------- outils ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const eout = (x) => 1 - Math.pow(1 - x, 3);
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, p) => a + (b - a) * p;
+const fadeIO = (t, a, b, f = .35) => Math.min(eout(prog(t, a, a + f)), 1 - prog(t, b - f, b));
+function el(tag, cls, parent = stage, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; parent.appendChild(e); return e; }
+function svgEl(tag, attrs, parent) { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+// interpolation de pistes à images clés : [{t, a:…, b:…}] → valeurs à l'instant t (adoucies entre deux clés)
+function track(frames, t) {
+  if (t <= frames[0].t) return frames[0];
+  for (let i = 1; i < frames.length; i++) {
+    if (t < frames[i].t) {
+      const A = frames[i - 1], B = frames[i];
+      const p = ease(prog(t, A.t, B.t));
+      const out = {};
+      for (const k in B) if (k !== 't') out[k] = typeof B[k] === 'number' && typeof A[k] === 'number' ? lerp(A[k], B[k], p) : B[k];
+      return out;
+    }
+  }
+  return frames[frames.length - 1];
+}
+
+let TL, RECTS;
+const R = (fmt, shot, key, i = 0) => {
+  const list = (RECTS[`${fmt}/${shot}`][key] || []).filter((r) => r.w > 0 && r.h > 0);
+  return typeof i === 'function' ? list.find(i) : list[i];
+};
+const RS = (fmt, shot, key, f = () => true) => (RECTS[`${fmt}/${shot}`][key] || []).filter((r) => r.w > 0 && r.h > 0 && f(r));
+const PAGE = (fmt, shot) => RECTS[`${fmt}/${shot}`]._page;
+const C = (r) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
+
+// ---------- carte d'écran (capture animée : fondus, caméra, surlignages, curseur) ----------
+class Card {
+  constructor(fmt, phone) {
+    this.fmt = fmt; this.vp = VP[fmt];
+    this.el = el('div', 'card abs' + (phone ? ' phone' : ''));
+    this.layer = el('div', 'layer', this.el);
+    this.imgs = {};
+    this.svg = svgEl('svg', {}, this.layer);
+    this.mask = svgEl('path', { fill: 'rgba(246,241,231,.78)', 'fill-rule': 'evenodd' }, this.svg);
+    this.holes = svgEl('g', { fill: 'none', stroke: '#B4532A' }, this.svg);
+    this.ring = svgEl('path', { fill: 'none', stroke: '#B4532A', 'stroke-linecap': 'round', pathLength: 1, 'stroke-dasharray': 1 }, this.svg);
+    this.cur = el('div', 'cursor', this.layer, '<b></b><i></i>');
+    if (fmt === 'mobile') { this.nav = el('img', '', this.el); this.nav.style.position = 'absolute'; this.nav.style.left = 0; this.navs = {}; }
+  }
+  img(name) {
+    if (!this.imgs[name]) {
+      const p = PAGE(this.fmt, name);
+      const i = el('img', '', this.layer);
+      i.src = `../captures/${this.fmt}/${name}.png`; i.style.width = p.w + 'px'; i.style.height = p.h + 'px';
+      this.layer.insertBefore(i, this.svg);
+      this.imgs[name] = i;
+    }
+    return this.imgs[name];
+  }
+  preload(names) { names.forEach((n) => this.img(n)); }
+  draw(t, s) {
+    const g = track(s.geom, t);
+    const w = g.w, h = w * this.vp.h / this.vp.w;
+    this.el.style.opacity = g.op;
+    this.el.style.width = w + 'px'; this.el.style.height = h + 'px';
+    this.el.style.transform = `translate(${g.x}px, ${g.y}px)`;
+    this.el.style.display = g.op > 0.001 ? '' : 'none';
+    if (g.op <= 0.001) return;
+    // images : fondu enchaîné à chaque changement d'état
+    let cur = 0;
+    s.shots.forEach((sh, i) => { if (t >= sh.t) cur = i; });
+    for (const n in this.imgs) this.imgs[n].style.opacity = 0;
+    const now = s.shots[cur];
+    const prev = s.shots[cur - 1];
+    const fp = prog(t, now.t, now.t + (now.fade ?? .4));
+    if (prev && fp < 1) { this.img(prev.name).style.opacity = 1; }
+    this.img(now.name).style.opacity = prev ? fp : 1;
+    const page = PAGE(this.fmt, now.name);
+    if (this.nav) {
+      // barre de navigation mobile, fixe en bas de l'écran comme dans l'app
+      const src = `../captures/mobile/${now.name}-nav.png`;
+      if (this.nav.dataset.src !== src) { this.nav.src = src; this.nav.dataset.src = src; }
+      const k = w / 1080;
+      this.nav.style.width = (this.nav.naturalWidth * k) + 'px';
+      this.nav.style.top = (h - this.nav.naturalHeight * k) + 'px';
+    }
+    // caméra
+    const c = track(s.cam, t);
+    const z = this.fmt === 'mobile' ? 1 : c.z; // en mobile l'écran remplit déjà le cadre : pas de zoom, seulement du défilement
+    const ww = this.vp.w / z, wh = this.vp.h / z;
+    const fx = clamp(c.fx, ww / 2, Math.max(ww / 2, Math.min(page.w, this.fmt === 'mobile' ? this.vp.w : page.w) - ww / 2));
+    const fy = clamp(c.fy, wh / 2, Math.max(wh / 2, page.h - wh / 2));
+    const sc = w / ww;
+    this.sc = sc;
+    this.layer.style.transform = `translate(${w / 2 - fx * sc}px, ${h / 2 - fy * sc}px) scale(${sc})`;
+    // surlignage : le reste de la page est voilé, les zones utiles restent nettes
+    const sp = (s.spots || []).find((q) => t >= q.t0 && t < q.t1);
+    if (sp) {
+      const a = fadeIO(t, sp.t0, sp.t1, .3);
+      const pad = 6;
+      let d = `M-5000,-5000H${page.w + 5000}V${page.h + 5000}H-5000Z`;
+      this.holes.innerHTML = '';
+      for (const r of sp.rects) {
+        const x = r.x - pad, y = r.y - pad, rw = r.w + 2 * pad, rh = r.h + 2 * pad;
+        d += `M${x},${y}h${rw}v${rh}h${-rw}Z`;
+        svgEl('rect', { x, y, width: rw, height: rh, rx: 8, 'stroke-width': 3 / sc }, this.holes);
+      }
+      this.mask.setAttribute('d', d);
+      this.mask.style.opacity = a; this.holes.style.opacity = a;
+    } else { this.mask.style.opacity = 0; this.holes.style.opacity = 0; }
+    // cercle tracé à la main
+    const rg = (s.rings || []).find((q) => t >= q.t0 && t < q.t1);
+    if (rg) {
+      const r = rg.rect, cx = r.x + r.w / 2, cy = r.y + r.h / 2, rx = r.w / 2 + Math.min(26, r.w * .05), ry = r.h / 2 + 22;
+      let d = '';
+      for (let k = 0; k <= 64; k++) {
+        const th = -2.2 + (k / 64) * (Math.PI * 2 + .45);
+        const j = 1 + .025 * Math.sin(k * 1.7) + .02 * Math.cos(k * .6);
+        d += (k ? 'L' : 'M') + (cx + Math.cos(th) * rx * j).toFixed(1) + ',' + (cy + Math.sin(th) * ry * j).toFixed(1);
+      }
+      this.ring.setAttribute('d', d);
+      this.ring.setAttribute('stroke-width', 5 / sc);
+      this.ring.style.strokeDashoffset = 1 - eout(prog(t, rg.t0, rg.t0 + .8));
+      this.ring.style.opacity = 1 - prog(t, rg.t1 - .3, rg.t1);
+    } else this.ring.style.opacity = 0;
+    // curseur
+    const cu = s.cursor && t >= s.cursor.t0 && t < s.cursor.t1 ? s.cursor : null;
+    if (cu) {
+      const p = track(cu.path, t);
+      const a = fadeIO(t, cu.t0, cu.t1, .25);
+      this.cur.style.opacity = a;
+      const k = 1 / sc * (this.fmt === 'mobile' ? 2.2 : 1.1);
+      const click = (cu.clicks || []).map((c) => prog(t, c, c + .45)).find((q) => q > 0 && q < 1) || 0;
+      this.cur.style.transform = `translate(${p.x}px, ${p.y}px) scale(${k * (1 - .18 * Math.sin(Math.PI * click))})`;
+      const b = this.cur.querySelector('b');
+      b.style.opacity = click ? 1 - click : 0; b.style.transform = `scale(${1 + 1.6 * click})`;
+    } else this.cur.style.opacity = 0;
+  }
+}
+
+// ---------- scènes ----------
+let native, other, S1, S2, S10, capEl, noteEl, mention, chips = [];
+const camAt = (fmt, t, rect, z, dy = 0) => ({ t, fx: rect ? C(rect).x : VP[fmt].w / 2, fy: rect ? C(rect).y + dy : VP[fmt].h / 2, z });
+const topv = (fmt, t, z = 1) => ({ t, fx: VP[fmt].w / 2, fy: VP[fmt].h / (2 * 1) / z, z });
+
+function nativeScript(fmt) {
+  const m = fmt === 'mobile';
+  const geom = m ? { x: 150, y: 420, w: 780 } : { x: 240, y: 192, w: 1440 };
+  const s = {};
+  // géométrie : entrée en S3, réduction en S9, sortie en S10
+  const g9 = m ? { x: 300, y: 1000, w: 480 } : { x: 120, y: 236, w: 1180 };
+  s.geom = [
+    { t: 12.8, op: 0, ...geom, y: geom.y + 60 }, { t: 13.7, op: 1, ...geom },
+    { t: 73.2, op: 1, ...geom }, { t: 74.3, op: 1, ...g9 },
+    { t: 78.9, op: 1, ...g9 }, { t: 79.5, op: 0, ...g9 },
+  ];
+  s.shots = [
+    { t: 0, name: '01-calendrier-public' },
+    { t: 31, name: '02-catalogue', fade: .5 },
+    { t: 34.2, name: '03-catalogue-ville-choisie', fade: .25 },
+    { t: 36.4, name: '04-catalogue-filtre', fade: .3 },
+    { t: 41, name: '05-fiche', fade: .5 },
+    { t: 53, name: '06-preferences-avant', fade: .5 },
+    { t: 54.85, name: '07-preferences-ingenierie', fade: .15 },
+    { t: 56.25, name: '08-preferences-casablanca', fade: .15 },
+    { t: 57.75, name: '09-preferences-enregistrees', fade: .3 },
+    { t: 59, name: '10-fiche-favori-avant', fade: .5 },
+    { t: 60.75, name: '11-fiche-favori-apres', fade: .2 },
+    { t: 63, name: '12-calendrier-normal', fade: .5 },
+    { t: 65.75, name: '13-calendrier-perso', fade: .35 },
+  ];
+  const cal = '01-calendrier-public';
+  const grid = m ? R(fmt, cal, 'agenda') : R(fmt, cal, 'grid');
+  const legend0 = R(fmt, cal, 'legend', 0);
+  const zIn = m ? 1.15 : 1.25;
+  // S4 : vue où légende et échéances sont visibles
+  const viewS4 = m ? { fx: 195, fy: legend0.y - 20 + VP.mobile.h / 2, z: 1 } : { fx: 960, fy: 560, z: 1.04 };
+  // S5
+  const ville = R(fmt, '02-catalogue', 'ville');
+  const submit = R(fmt, '03-catalogue-ville-choisie', 'submit');
+  const card1 = R(fmt, '04-catalogue-filtre', 'cards');
+  const count = R(fmt, '04-catalogue-filtre', 'count');
+  // S6
+  const fiche = '05-fiche';
+  const ech = R(fmt, fiche, 'echeances');
+  const sources = R(fmt, fiche, 'sources', (r) => r.text.startsWith('Sources'));
+  const fields = R(fmt, fiche, 'fields', (r) => r.text.startsWith('Conditions'));
+  const badges = RS(fmt, fiche, 'badges', (r) => (r.text === 'Vérifié' || r.text === 'À vérifier') && r.y > fields.y && r.y < fields.y + 420);
+  // S7
+  const ing = R(fmt, '06-preferences-avant', 'ing');
+  const casa = R(fmt, '06-preferences-avant', 'casa');
+  const save = R(fmt, '08-preferences-casablanca', 'save');
+  const fav = R(fmt, '10-fiche-favori-avant', 'fav');
+  // S8
+  const toggle = R(fmt, '12-calendrier-normal', 'toggle');
+  const hi = RS(fmt, '13-calendrier-perso', 'hi');
+  const hiNow = hi.filter((r) => r.y < (m ? 1400 : 1000));
+  const z5 = m ? 1.25 : 1.7, z6 = m ? 1.2 : 1.7, z7 = m ? 1.35 : 1.55;
+  s.cam = [
+    camAt(fmt, 13, grid, zIn), camAt(fmt, 13.6, grid, zIn),
+    { t: 16.2, ...viewS4 }, { t: 31, ...viewS4 },
+    // S5 catalogue
+    topv(fmt, 31.4), camAt(fmt, 32.6, ville, z5), camAt(fmt, 34.6, ville, z5),
+    camAt(fmt, 35.3, submit, z5 * .9, m ? -60 : -40),
+    camAt(fmt, 36.3, submit, z5 * .9, m ? -60 : -40),
+    m ? camAt(fmt, 37.4, card1, 1.15, -40) : { t: 37.4, fx: 960, fy: 560, z: 1 },
+    m ? camAt(fmt, 41, card1, 1.15, -40) : camAt(fmt, 38.6, card1, 1.5, -30),
+    m ? camAt(fmt, 41, card1, 1.15, -40) : camAt(fmt, 41, card1, 1.5, -30),
+    // S6 fiche
+    topv(fmt, 41.4), topv(fmt, 42.3),
+    camAt(fmt, 44.2, ech, m ? 1 : 1.15), camAt(fmt, 45, ech, m ? 1 : 1.15),
+    camAt(fmt, 46.2, sources, z6), camAt(fmt, 49.2, sources, z6),
+    { t: 50.2, fx: C(fields).x, fy: (badges[0] || fields).y + (m ? 150 : 170), z: m ? 1.15 : 1.4 }, { t: 53, fx: C(fields).x, fy: (badges[0] || fields).y + (m ? 150 : 170), z: m ? 1.15 : 1.4 },
+    // S7 préférences puis favori
+    camAt(fmt, 53.3, ing, z7, 30), camAt(fmt, 54.9, ing, z7, 30),
+    camAt(fmt, 55.6, casa, z7, -40), camAt(fmt, 56.4, casa, z7, -40),
+    camAt(fmt, 57.2, save, z7, -60), camAt(fmt, 58.9, save, z7, -60),
+    camAt(fmt, 59.2, fav, m ? 1.3 : 1.6, 40), camAt(fmt, 62.9, fav, m ? 1.3 : 1.6, 40),
+    // S8 personnalisation
+    camAt(fmt, 63.3, toggle, m ? 1.25 : 1.6, m ? 40 : 60), camAt(fmt, 65.9, toggle, m ? 1.25 : 1.6, m ? 40 : 60),
+    m ? camAt(fmt, 67, toggle, 1, 250) : { t: 67, fx: 960, fy: 560, z: 1 },
+    m ? camAt(fmt, 67.9, toggle, 1, 250) : { t: 67.9, fx: 960, fy: 560, z: 1 },
+    camAt(fmt, 69.2, hiNow[0], m ? 1.3 : 1.8), camAt(fmt, 71.6, hiNow[0], m ? 1.3 : 1.8),
+    m ? camAt(fmt, 72.8, toggle, 1, 250) : { t: 72.8, fx: 960, fy: 560, z: 1 },
+    m ? camAt(fmt, 79, toggle, 1, 250) : { t: 79, fx: 960, fy: 560, z: 1 },
+  ];
+  // S4 : chaque catégorie s'éclaire tour à tour
+  const cats = ['cand', 'exam', 'res', 'insc'];
+  const visible = (r) => (m ? r.y < legend0.y + 700 : true);
+  s.spots = cats.map((k, i) => ({ t0: 22.4 + i * 2, t1: 24.4 + i * 2 + (i === 3 ? .4 : 0), rects: [R(fmt, cal, 'legend', i), ...RS(fmt, cal, k, visible)], k }));
+  s.spots.push({ t0: 37.6, t1: 40.8, rects: [card1, count] });
+  if (badges.length) s.spots.push({ t0: 50.2, t1: 52.9, rects: badges });
+  s.rings = [{ t0: 46.1, t1: 49.4, rect: sources }, { t0: 69.1, t1: 71.8, rect: hiNow[0] }];
+  // curseur
+  const off = (r, dx, dy) => ({ x: C(r).x + dx, y: C(r).y + dy });
+  const pt = (t, p) => ({ t, ...p });
+  s.cursors = [
+    { t0: 32.7, t1: 36.4, clicks: [33.95, 35.95], path: [pt(32.7, off(ville, 120, 90)), pt(33.7, off(ville, 0, 0)), pt(34.9, off(ville, 0, 0)), pt(35.8, off(submit, 0, 0))] },
+    { t0: 53.4, t1: 58.6, clicks: [54.75, 56.15, 57.65], path: [pt(53.4, off(ing, 90, 70)), pt(54.5, off(ing, 0, 0)), pt(55.1, off(ing, 0, 0)), pt(55.95, off(casa, 0, 0)), pt(56.6, off(casa, 0, 0)), pt(57.45, off(save, 0, 0))] },
+    { t0: 59.5, t1: 62.4, clicks: [60.65], path: [pt(59.5, off(fav, 80, 70)), pt(60.45, off(fav, 0, 0))] },
+    { t0: 63.9, t1: 66.6, clicks: [65.6], path: [pt(63.9, off(toggle, 120, 60)), pt(65.3, off(toggle, m ? -110 : -150, 0))] },
+  ];
+  return s;
+}
+
+function otherScript(fmt) {
+  // S9 : l'autre format entre dans le cadre (téléphone en version horizontale, ordinateur en version verticale)
+  const m = fmt === 'mobile';
+  const g = m ? { x: 1400, y: 196, w: 400 } : { x: 90, y: 420, w: 900 };
+  const out = m ? { ...g, x: 1960 } : { ...g, y: -560 };
+  const toggle = R(fmt, '13-calendrier-perso', 'toggle');
+  return {
+    geom: [{ t: 73.3, op: 0, ...out }, { t: 73.4, op: 1, ...out }, { t: 74.4, op: 1, ...g }, { t: 78.9, op: 1, ...g }, { t: 79.5, op: 0, ...g }],
+    shots: [{ t: 0, name: '13-calendrier-perso' }],
+    cam: m ? [camAt(fmt, 74.4, toggle, 1, 250), camAt(fmt, 78.6, toggle, 1, 750)] : [{ t: 0, fx: 960, fy: 540, z: 1 }],
+  };
+}
+
+function build() {
+  // S1 et S10 : sceau SK
+  const logo = (size) => `<svg viewBox="0 0 48 48" width="${size}" height="${size}"><circle class="lc" cx="24" cy="24" r="22.5" fill="#173A2E"/><text class="lt" x="24" y="28.5" text-anchor="middle" font-family="Fraunces" font-style="italic" font-weight="500" font-size="19" fill="#F6F1E7">SK</text><path class="lu" d="M13 33.5c6 2.2 14 2.2 20-.4" fill="none" stroke="#B4532A" stroke-width="1.8" stroke-linecap="round" pathLength="1" stroke-dasharray="1"/><circle class="ld" cx="34.6" cy="32.6" r="1.9" fill="#B4532A"/></svg>`;
+  S1 = el('div', 'abs');
+  S1.style.width = W + 'px'; S1.style.height = H + 'px';
+  S1.innerHTML = `<div class="abs s1logo" style="left:${W / 2 - 130}px;top:${H / 2 - 210}px">${logo(260)}</div><div class="abs word" style="width:${W}px;text-align:center;top:${H / 2 + 90}px;font-size:${FMT === 'h' ? 86 : 92}px">${'SIRAKOURA'.split('').map((c) => `<span style="display:inline-block">${c}</span>`).join('')}</div>`;
+  // S2 : étiquettes de dates dispersées
+  S2 = el('div', 'abs');
+  const labels = [['Date limite de dépôt', 'cand'], ['Épreuves écrites', 'exam'], ["Résultats d'admissibilité", 'res'], ['Inscription administrative', 'insc'], ['Ouverture des candidatures', 'cand'], ['Entretien', 'exam'], ['Liste principale', 'res'], ['Confirmation', 'insc'], ['Dépôt du dossier', 'cand'], ['Épreuve orale', 'exam']];
+  const posH = [[180, 120], [1380, 110], [140, 820], [1330, 860], [700, 60], [820, 930], [1540, 300], [90, 660], [1100, 740], [480, 780]];
+  const posV = [[60, 220], [560, 330], [80, 1290], [520, 1650], [180, 520], [620, 1230], [600, 640], [40, 1080], [360, 1790], [140, 1660]];
+  labels.forEach(([txt, k], i) => {
+    const c = el('div', 'chipx abs', S2, txt);
+    c.style.fontSize = (FMT === 'h' ? 26 : 30) + 'px';
+    c.style.background = `var(--${k}-bg)`; c.style.borderColor = `var(--${k})`; c.style.color = 'var(--text)';
+    const [x, y] = (FMT === 'h' ? posH : posV)[i];
+    chips.push({ el: c, x, y, i });
+  });
+  // S10 : clôture
+  S10 = el('div', 'abs');
+  S10.style.width = W + 'px'; S10.style.height = H + 'px';
+  const h = FMT === 'h';
+  const ct = TL.contact;
+  S10.innerHTML = `<div class="abs s10logo" style="left:${W / 2 - 80}px;top:${h ? 150 : 430}px">${logo(160)}</div>
+    <div class="abs slogan" style="width:${W}px;top:${h ? 370 : 680}px;font-size:${h ? 84 : 92}px">${h ? 'Une nouvelle voie vers votre avenir.' : 'Une nouvelle voie<br>vers votre avenir.'}</div>
+    <svg class="abs s10u" style="left:${W / 2 - (h ? 520 : 400)}px;top:${h ? 480 : 900}px" width="${h ? 1040 : 800}" height="40" viewBox="0 0 1040 40" preserveAspectRatio="none"><path d="M10 22 C 300 38, 700 36, 1030 12" fill="none" stroke="#B4532A" stroke-width="6" stroke-linecap="round" pathLength="1" stroke-dasharray="1"/></svg>
+    <div class="abs contact s10c" style="width:${W}px;top:${h ? 600 : 1080}px;font-size:${h ? 34 : 40}px"><div style="font-family:Fraunces;font-weight:600;font-size:1.25em;color:var(--ink)">Sirakoura · un service Minara</div><div style="margin-top:.7em">E-mail : <strong>${ct.email}</strong></div><div>WhatsApp : <strong>${ct.whatsapp}</strong></div></div>`;
+  // cartes d'écran
+  native = new Card(NATIVE, false); native.s = nativeScript(NATIVE);
+  native.s.shots.forEach((x) => native.img(x.name));
+  other = new Card(OTHER, OTHER === 'mobile'); other.s = otherScript(OTHER);
+  other.s.shots.forEach((x) => other.img(x.name));
+  // textes
+  capEl = el('div', 'abs caption');
+  noteEl = el('div', 'abs note');
+  mention = el('div', 'abs mention', stage, TL.mention);
+}
+
+function layoutCaption(c, t) {
+  const big = t < 13;
+  const h = FMT === 'h';
+  capEl.style.width = (h ? 1600 : 940) + 'px';
+  capEl.style.left = (W - (h ? 1600 : 940)) / 2 + 'px';
+  capEl.style.fontSize = (big ? (h ? 76 : 80) : h ? 54 : 64) + 'px';
+  const y = big ? (H / 2 - (h ? 90 : 140)) : (h ? 74 : 150);
+  return y;
+}
+
+window.render = function (t) {
+  // S1
+  const a1 = 1 - prog(t, 4.3, 5);
+  S1.style.display = t < 5 ? '' : 'none';
+  if (t < 5) {
+    S1.style.opacity = a1; S1.style.transform = `translateY(${-30 * prog(t, 4.3, 5)}px)`;
+    const lg = S1.querySelector('.s1logo');
+    const pc = eout(prog(t, .15, .9));
+    lg.style.transform = `scale(${.6 + .4 * pc})`; lg.style.opacity = pc;
+    S1.querySelector('.lt').style.opacity = prog(t, .6, 1.1);
+    S1.querySelector('.lu').style.strokeDashoffset = 1 - eout(prog(t, .9, 1.8));
+    S1.querySelector('.ld').style.opacity = prog(t, 1.7, 1.9);
+    S1.querySelectorAll('.word span').forEach((s, i) => { const p = eout(prog(t, 1.4 + i * .09, 1.9 + i * .09)); s.style.opacity = p; s.style.transform = `translateY(${(1 - p) * 24}px)`; });
+  }
+  // S2
+  const on2 = t >= 5 && t < 13.6;
+  S2.style.display = on2 ? '' : 'none';
+  if (on2) {
+    const cx = W / 2, cy = FMT === 'h' ? 620 : 1100;
+    for (const c of chips) {
+      const a = eout(prog(t, 5.3 + c.i * .22, 5.8 + c.i * .22));
+      const gather = ease(prog(t, 12.1 + c.i * .04, 13.3));
+      const dx = 14 * Math.sin(t * .7 + c.i), dy = 10 * Math.cos(t * .6 + c.i * 1.3);
+      const x = lerp(c.x + dx, cx - 150, gather), y = lerp(c.y + dy, cy, gather);
+      c.el.style.opacity = a * (1 - gather);
+      c.el.style.transform = `translate(${x}px, ${y}px) rotate(${(c.i % 2 ? 1 : -1) * (2 + c.i % 4) * (1 - gather)}deg) scale(${1 - .4 * gather})`;
+    }
+  }
+  // cartes
+  native.draw(t, { ...native.s, cursor: (native.s.cursors || []).find((c) => t >= c.t0 && t < c.t1) });
+  other.draw(t, other.s);
+  // légende
+  const cap = TL.captions.find((c) => t >= c.t0 && t < c.t1);
+  if (cap) {
+    if (capEl.dataset.k !== String(cap.t0)) { capEl.innerHTML = cap.text; capEl.dataset.k = String(cap.t0); noteEl.textContent = cap.note || ''; }
+    const y = layoutCaption(cap, t);
+    const a = fadeIO(t, cap.t0, cap.t1, .4);
+    capEl.style.opacity = a; capEl.style.transform = `translateY(${y + (1 - eout(prog(t, cap.t0, cap.t0 + .5))) * 18}px)`;
+    // S4 : la catégorie active prend sa couleur
+    const sp = native.s.spots.find((q) => q.k && t >= q.t0 && t < q.t1);
+    capEl.querySelectorAll('span[data-k]').forEach((s) => {
+      const active = sp && sp.k === s.dataset.k;
+      s.style.color = active ? `var(--${s.dataset.k})` : '';
+      s.style.opacity = sp ? (active ? 1 : .35) : 1;
+    });
+    noteEl.style.display = cap.note ? '' : 'none';
+    if (cap.note) {
+      const h = FMT === 'h';
+      noteEl.style.width = W + 'px'; noteEl.style.fontSize = (h ? 24 : 32) + 'px';
+      noteEl.style.opacity = a * prog(t, cap.t0 + 1.2, cap.t0 + 1.7);
+      noteEl.style.transform = `translateY(${h ? 146 : 320}px)`;
+    }
+  } else { capEl.style.opacity = 0; noteEl.style.display = 'none'; }
+  // mention « données fictives » pendant toutes les images de l'app
+  const am = fadeIO(t, 13.2, 79.4, .5);
+  mention.style.opacity = am;
+  mention.style.display = am > 0 ? '' : 'none';
+  if (FMT === 'h') mention.style.transform = `translate(${W - mention.offsetWidth - 36}px, ${H - 62}px)`;
+  else { mention.style.fontSize = '28px'; mention.style.transform = `translate(${(W - mention.offsetWidth) / 2}px, 56px)`; }
+  // S10
+  const on10 = t >= 79.2;
+  S10.style.display = on10 ? '' : 'none';
+  if (on10) {
+    const lg = S10.querySelector('.s10logo'); const p = eout(prog(t, 79.4, 80.2));
+    lg.style.opacity = p; lg.style.transform = `scale(${.7 + .3 * p})`;
+    S10.querySelector('.lt').style.opacity = 1; S10.querySelector('.ld').style.opacity = 1;
+    S10.querySelector('.lu').style.strokeDashoffset = 0;
+    const sl = S10.querySelector('.slogan'); const ps = eout(prog(t, 80.2, 81));
+    sl.style.opacity = ps; sl.style.transform = `translateY(${(1 - ps) * 20}px)`;
+    S10.querySelector('.s10u path').style.strokeDashoffset = 1 - eout(prog(t, 81.3, 82.4));
+    const c = S10.querySelector('.s10c'); const pc = eout(prog(t, 83.2, 84));
+    c.style.opacity = pc; c.style.transform = `translateY(${(1 - pc) * 16}px)`;
+  }
+};
+
+window.ready = (async () => {
+  TL = await (await fetch('timeline.json')).json();
+  RECTS = await (await fetch('../captures/rects.json')).json();
+  build();
+  await document.fonts.ready;
+  await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
+  const t0 = parseFloat(P.get('t') || '0');
+  window.render(t0);
+  return true;
+})();
+</script>
+</body>
+</html>

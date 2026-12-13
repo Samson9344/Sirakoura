@@ -1,0 +1,31 @@
+{
+  "fps": 30,
+  "duration": 88,
+  "mention": "Images de démonstration · données fictives",
+  "scenes": [
+    {"id": "S1", "start": 0,  "end": 5,  "voice_at": 1.6},
+    {"id": "S2", "start": 5,  "end": 13, "voice_at": 5.15},
+    {"id": "S3", "start": 13, "end": 21, "voice_at": 14.2},
+    {"id": "S4", "start": 21, "end": 31, "voice_at": 21.8},
+    {"id": "S5", "start": 31, "end": 41, "voice_at": 32.0},
+    {"id": "S6", "start": 41, "end": 53, "voice_at": 41.8},
+    {"id": "S7", "start": 53, "end": 63, "voice_at": 54.0},
+    {"id": "S8", "start": 63, "end": 73, "voice_at": 64.6},
+    {"id": "S9", "start": 73, "end": 79, "voice_at": 74.2},
+    {"id": "S10","start": 79, "end": 88, "voice_at": 80.0}
+  ],
+  "captions": [
+    {"t0": 5.4,  "t1": 8.6,  "text": "Concours parallèles, admissions sur dossier, passerelles…"},
+    {"t0": 8.6,  "t1": 12.7, "text": "Des dates dispersées sur des dizaines de sites."},
+    {"t0": 13.6, "t1": 20.7, "text": "Les admissions parallèles au Maroc, <em>dans un seul calendrier.</em>"},
+    {"t0": 21.4, "t1": 30.7, "text": "<span data-k='cand'>Candidatures</span> · <span data-k='exam'>Examens</span> · <span data-k='res'>Résultats</span> · <span data-k='insc'>Inscriptions</span>"},
+    {"t0": 31.4, "t1": 40.7, "text": "Filtrez par ville, domaine <em>ou type d'admission.</em>"},
+    {"t0": 41.4, "t1": 46.8, "text": "Chaque information <em>cite sa source officielle.</em>"},
+    {"t0": 46.8, "t1": 52.7, "text": "Et la date de <em>sa dernière vérification.</em>"},
+    {"t0": 53.4, "t1": 58.9, "text": "Indiquez <em>vos préférences.</em>"},
+    {"t0": 58.9, "t1": 62.7, "text": "Gardez vos opportunités <em>en favoris.</em>"},
+    {"t0": 63.4, "t1": 72.7, "text": "Vos échéances mises en avant. <em>Rien n'est masqué.</em>", "note": "Ce n'est pas un avis d'éligibilité."},
+    {"t0": 73.4, "t1": 78.7, "text": "Sur ordinateur <em>et sur téléphone.</em>"}
+  ],
+  "contact": {"email": "contact.minara01@gmail.com", "whatsapp": "07 81 58 42 48"}
+}
