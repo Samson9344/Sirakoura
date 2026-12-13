@@ -39,12 +39,12 @@
 .ecole__cover figcaption { position: absolute; right: 8px; bottom: 8px; background: rgba(23, 58, 46, .8); color: var(--c-paper); font-size: var(--fs-xs); padding: 2px 8px; border-radius: var(--r-sm); }
 .ecole__cover-empty { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--c-text-3); border: 1px dashed var(--c-line-strong); border-radius: var(--r-md); background: repeating-linear-gradient(135deg, var(--c-paper-sunk) 0 12px, var(--c-paper) 12px 24px); font-weight: 600; }
 .ecole__id { display: flex; gap: var(--s-5); align-items: center; }
-.ecole__logo { flex: none; width: 104px; height: 104px; border-radius: var(--r-md); background: var(--c-white); border: 1px solid var(--c-line); display: grid; place-items: center; overflow: hidden; padding: 10px; }
+.ecole__logo { flex: none; min-width: 104px; max-width: 300px; height: 104px; border-radius: var(--r-md); background: var(--c-white); border: 1px solid var(--c-line); display: grid; place-items: center; overflow: hidden; padding: 10px; }
 .ecole__logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .ecole__logo-empty { font-family: var(--f-display); font-weight: 600; color: var(--c-ink); text-align: center; font-size: 15px; line-height: 1.1; }
-.ecole__logo--sm { width: 64px; height: 64px; padding: 6px; position: absolute; left: 12px; bottom: -24px; }
+.ecole__logo--sm { min-width: 64px; max-width: 190px; height: 64px; padding: 6px; position: absolute; left: 12px; bottom: -24px; }
 .ecole__logo--sm .ecole__logo-empty { font-size: 11px; }
 .ecole-card { padding-top: 0; overflow: hidden; }
 .ecole-card__media { position: relative; margin: 0 calc(-1 * var(--s-5)) var(--s-6); aspect-ratio: 16 / 7; margin-bottom: 36px; background: repeating-linear-gradient(135deg, var(--c-paper-sunk) 0 12px, var(--c-paper) 12px 24px); border-bottom: 1px solid var(--c-line); }
 .ecole-card__media > img { width: 100%; height: 100%; object-fit: cover; display: block; }
-@media (max-width: 600px) { .ecole__cover { aspect-ratio: 16 / 9; } .ecole__logo { width: 72px; height: 72px; } .ecole__id { align-items: flex-start; } }
+@media (max-width: 600px) { .ecole__cover { aspect-ratio: 16 / 9; } .ecole__logo { min-width: 72px; max-width: 160px; height: 72px; } .ecole__id { flex-direction: column; } .ecole__id { align-items: flex-start; } }

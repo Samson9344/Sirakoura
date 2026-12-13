@@ -50,6 +50,7 @@ PROFILES = {
     },
     "encg-kenitra": {
         "domain": "Commerce et gestion",
+        "photo_credit": "site officiel de l'ENCG Kénitra",
         "facts": [
             ("Université", "Université Ibn Tofaïl", "verified", UIT, "Site officiel de l'ENCG"),
             ("Diplôme délivré", "Diplôme de l'ENCG (Bac+5)", "to_check", "", ""),
@@ -79,6 +80,7 @@ PROFILES = {
     },
     "est-kenitra": {
         "domain": "Technologie",
+        "photo_credit": "site officiel de l'EST Kénitra",
         "facts": [
             ("Université", "Université Ibn Tofaïl", "verified", EST, "Site officiel de l'EST"),
             (
@@ -188,6 +190,7 @@ def _card(inst):
     closes = sorted(e.start for e in events if e.category == "application" and e.kind == "close")
     return {
         "inst": inst,
+        "media": _media(inst.slug),
         "profile": PROFILES[inst.slug],
         "count": len(opps),
         "last_close": closes[-1] if closes else None,
