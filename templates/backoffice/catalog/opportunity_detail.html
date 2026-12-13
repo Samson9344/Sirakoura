@@ -2,7 +2,7 @@
 {% block title %}{{ opp.official_title }}{% endblock %}
 {% block content %}
 <header class="stack">
-  <p class="eyebrow"><a href="{% url 'backoffice:opportunity_list' %}">Opportunités</a></p>
+  {% url 'backoffice:opportunity_list' as back_href %}{% include "partials/back_link.html" with href=back_href label="Opportunités" %}
   <div class="cluster">{% include "backoffice/catalog/_pub_badge.html" with s=opp.status %}{% if opp.is_demo %}<span class="badge badge--warn">Fictif</span>{% endif %}</div>
   <h1>{{ opp.official_title }}</h1>
   <p class="muted">{{ opp.program }} · {{ opp.campaign }} · {% if opp.pathway %}{{ opp.get_pathway_display }}{% else %}voie non classée{% endif %}</p>

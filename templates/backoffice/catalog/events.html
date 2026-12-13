@@ -1,7 +1,7 @@
 {% extends "backoffice/base.html" %}
 {% block title %}Échéances{% endblock %}
 {% block content %}
-<header class="stack"><p class="eyebrow"><a href="{% url 'backoffice:opportunity_detail' opp.pk %}">{{ opp.official_title }}</a></p><h1>Échéances</h1>
+<header class="stack">{% url 'backoffice:opportunity_detail' opp.pk as back_href %}{% include "partials/back_link.html" with href=back_href label=opp.official_title %}<h1>Échéances</h1>
 <p class="muted">Saisissez uniquement des dates publiées par l'établissement pour cette campagne. Une date vérifiée doit citer sa source.</p></header>
 <form method="post" class="stack" novalidate>
   {% csrf_token %}{{ formset.management_form }}

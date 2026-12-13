@@ -191,3 +191,10 @@ def test_deleting_opportunity_removes_its_provenance():
     )
     opp.delete()
     assert not FieldProvenance.objects.filter(content_type=ct).exists()
+
+
+def test_detail_pages_offer_a_back_link(client):
+    opp = make_opportunity(acronym="RET")
+    for url in (opp.get_absolute_url(), "/catalogue/historique/"):
+        html = client.get(url).content.decode()
+        assert 'class="back-link" href="/catalogue/" data-back' in html, url

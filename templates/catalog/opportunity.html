@@ -3,7 +3,8 @@
 {% block content %}
 <article class="opp">
   <header class="stack">
-    <p class="eyebrow"><a href="{% url 'catalog:catalogue' %}">Catalogue</a> · {{ opp.campaign }}</p>
+    {% url 'catalog:catalogue' as back_href %}{% include "partials/back_link.html" with href=back_href label="Catalogue" %}
+    <p class="eyebrow">{{ opp.campaign }}</p>
     <div class="cluster">
       <span class="badge {% if state == 'open' %}badge--open{% elif state == 'upcoming' %}badge--upcoming{% elif state == 'historic' %}badge--historic{% elif state == 'closed' %}badge--expired{% else %}badge--outline{% endif %}">{% if state == 'historic' %}Historique · {{ opp.campaign.year }}{% else %}{{ states|get:state }}{% endif %}</span>
       {% if opp.is_demo %}<span class="badge badge--warn">Donnée fictive de démonstration</span>{% endif %}
