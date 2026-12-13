@@ -5,9 +5,9 @@
     <a class="brand brand--inverse" href="{% url 'core:home' %}">{% include "partials/logo.html" with fill="#F6F1E7" ink="#173A2E" %}<span class="brand__name">SIRAKOURA</span></a>
     <div class="stack">
       <h1>{% block aside_title %}Votre carnet des admissions parallèles.{% endblock %}</h1>
-      <p>{% block aside_text %}Les comptes sont créés par l'équipe Minara. Si vous n'avez pas encore de compte, adressez-vous à votre conseiller.{% endblock %}</p>
+      <p>{% block aside_text %}Les comptes sont créés par l'équipe Minara.{% if SIGNUP_FORM_URL %} Pas encore de compte&nbsp;? <a href="{{ SIGNUP_FORM_URL }}" target="_blank" rel="noopener noreferrer">Remplissez le formulaire de recensement</a> : nous créons votre compte et vous envoyons vos identifiants par e-mail.{% else %} Si vous n'avez pas encore de compte, adressez-vous à votre conseiller.{% endif %}{% endblock %}</p>
     </div>
-    <p class="auth__fine">Sirakoura ne remplace pas les sites officiels des établissements.</p>
+    <p class="auth__fine">Sirakoura ne remplace pas les sites officiels des établissements.{% if CONTACT_EMAIL %} Contact : <a href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a>{% if CONTACT_WHATSAPP %} · <a href="{{ CONTACT_WHATSAPP_URL }}" target="_blank" rel="noopener noreferrer">WhatsApp {{ CONTACT_WHATSAPP }}</a>{% endif %}{% endif %}</p>
   </aside>
   <main id="contenu" class="auth__main">
     <div class="auth__form">
