@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minara Digital</title>
+<meta name="claude:search" content="Site institutionnel d'une initiative de formation, d'accompagnement, d'orientation et de solutions numériques. Page unique avec accueil, à propos, mission et vision, domaines d'activité, produits et initiatives, actualités et contact. Grandes bandes bleu cobalt et bleu nuit, illustration d'une idée qui se ramifie en possibilités.">
+<meta name="description" content="Minara Digital développe des activités de formation, d'accompagnement et de conception de solutions numériques. Des idées aux possibilités.">
+<!-- Adresse du site : à définir. Ajouter <link rel="canonical"> et les balises og:url une fois le domaine choisi. -->
+<meta property="og:title" content="Minara Digital — Des idées aux possibilités.">
+<meta property="og:description" content="Formation, accompagnement, orientation et solutions numériques.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0047ab">
+<link rel="preload" href="assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#accueil">
+      <!-- EMPLACEMENT DU LOGO : le logo officiel n'existe pas encore (plateforme de marque, § 5.2).
+           Remplacer ce bloc par <img src="assets/logo.svg" alt="" width="40" height="40">. -->
+      <span class="logo-slot" title="Emplacement réservé au logo officiel">logo</span>
+      Minara Digital
+    </a>
+    <button class="menu" id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" aria-label="Navigation principale">
+      <ul>
+        <li><a href="#a-propos">À propos</a></li>
+        <li><a href="#mission">Mission et vision</a></li>
+        <li><a href="#domaines">Domaines d'activité</a></li>
+        <li><a href="#produits">Produits et initiatives</a></li>
+        <li><a href="#actualites">Actualités et ressources</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="contenu">
+
+<!-- 1. ACCUEIL -->
+<section class="hero band" id="accueil" aria-labelledby="t-accueil">
+  <div class="wrap">
+    <div>
+      <p class="sig">Des idées aux possibilités.</p>
+      <h1 id="t-accueil">Formation, accompagnement et solutions numériques pour répondre à des besoins concrets.</h1>
+      <p class="lede">Minara Digital est une initiative qui développe des activités de formation, d'accompagnement et de conception de solutions numériques. Elle associe connaissance, innovation et technologie pour répondre à des besoins concrets.</p>
+      <div class="cta">
+        <a class="btn solid" href="#domaines">Nos domaines d'activité</a>
+        <a class="btn ghost" href="#contact">Nous écrire</a>
+      </div>
+    </div>
+    <svg viewBox="0 0 560 460" role="img" aria-labelledby="svg-t">
+      <title id="svg-t">Une idée qui se ramifie en quatre domaines : former, accompagner, orienter, concevoir, chacun ouvrant sur des possibilités.</title>
+      <defs>
+        <linearGradient id="g-door" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset="1" stop-color="#cfe0ff" stop-opacity=".85"/></linearGradient>
+        <radialGradient id="g-seed"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffb703" stop-opacity="0"/></radialGradient>
+      </defs>
+      <!-- trame de fond -->
+      <g stroke="#ffffff" stroke-opacity=".08">
+        <path d="M0 115H560M0 230H560M0 345H560M140 0V460M280 0V460M420 0V460"/>
+      </g>
+      <!-- ombres portées des portes -->
+      <g fill="#002a6b" opacity=".45">
+        <rect x="438" y="56" width="96" height="62" rx="14"/>
+        <rect x="438" y="154" width="96" height="62" rx="14"/>
+        <rect x="438" y="252" width="96" height="62" rx="14"/>
+        <rect x="438" y="350" width="96" height="62" rx="14"/>
+      </g>
+      <!-- branches -->
+      <g fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-opacity=".9">
+        <path d="M82 230C170 230 180 80 290 80H420"/>
+        <path d="M82 230C170 230 190 178 290 178H420"/>
+        <path d="M82 230C170 230 190 282 290 282H420"/>
+        <path d="M82 230C170 230 180 380 290 380H420"/>
+      </g>
+      <!-- idée -->
+      <circle cx="70" cy="230" r="54" fill="url(#g-seed)"/>
+      <circle cx="70" cy="230" r="15" fill="#ffffff"/>
+      <text x="70" y="300" text-anchor="middle" fill="#ffffff" font-size="17" font-weight="700" font-family="Manrope, system-ui, sans-serif">Une idée</text>
+      <!-- domaines -->
+      <g font-family="Manrope, system-ui, sans-serif" font-size="16" font-weight="700" fill="#ffffff">
+        <circle cx="290" cy="80" r="9" fill="#0b1a3a" stroke="#fff" stroke-width="3"/>
+        <text x="290" y="62" text-anchor="middle">Former</text>
+        <circle cx="290" cy="178" r="9" fill="#0b1a3a" stroke="#fff" stroke-width="3"/>
+        <text x="290" y="160" text-anchor="middle">Accompagner</text>
+        <circle cx="290" cy="282" r="9" fill="#0b1a3a" stroke="#fff" stroke-width="3"/>
+        <text x="290" y="264" text-anchor="middle">Orienter</text>
+        <circle cx="290" cy="380" r="9" fill="#0b1a3a" stroke="#fff" stroke-width="3"/>
+        <text x="290" y="362" text-anchor="middle">Concevoir</text>
+      </g>
+      <!-- possibilités : quatre ouvertures -->
+      <g>
+        <rect x="428" y="48" width="96" height="62" rx="14" fill="url(#g-door)"/>
+        <rect x="428" y="146" width="96" height="62" rx="14" fill="url(#g-door)"/>
+        <rect x="428" y="244" width="96" height="62" rx="14" fill="url(#g-door)"/>
+        <rect x="428" y="342" width="96" height="62" rx="14" fill="url(#g-door)"/>
+      </g>
+      <g fill="none" stroke="#0047ab" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M462 79h22m-8-8 8 8-8 8"/>
+        <path d="M462 177h22m-8-8 8 8-8 8"/>
+        <path d="M462 275h22m-8-8 8 8-8 8"/>
+        <path d="M462 373h22m-8-8 8 8-8 8"/>
+      </g>
+      <text x="476" y="440" text-anchor="middle" fill="#ffffff" font-size="17" font-weight="700" font-family="Manrope, system-ui, sans-serif">Des possibilités</text>
+    </svg>
+  </div>
+</section>
+
+<!-- 2. À PROPOS -->
+<section class="about band" id="a-propos" aria-labelledby="t-apropos">
+  <div class="wrap">
+    <div>
+      <h2 id="t-apropos">À propos de Minara Digital</h2>
+      <p class="lede">Minara Digital est une initiative de développement et de conception de solutions dans les domaines de la formation, de l'accompagnement et du numérique.</p>
+      <p>Elle ambitionne de développer des activités et des solutions qui contribuent à répondre à des besoins concrets, notamment dans les domaines de l'apprentissage, de l'orientation, de l'accompagnement et de la transformation numérique.</p>
+      <p>Minara ne se limite pas à un produit ou à une application. Elle constitue une structure porteuse de plusieurs activités, projets et solutions complémentaires.</p>
+      <p>Minara ne considère pas la technologie comme une finalité. Elle cherche à partir des besoins réels, à comprendre les difficultés rencontrées et à développer une réponse adaptée, qu'elle soit pédagogique, humaine, organisationnelle ou technologique.</p>
+    </div>
+    <div class="axes">
+      <div class="axe">
+        <h3>Le développement humain</h3>
+        <p>Formation, apprentissage, orientation et accompagnement.</p>
+      </div>
+      <div class="axe">
+        <h3>Le développement technologique</h3>
+        <p>Conception de produits, d'applications et de solutions numériques.</p>
+      </div>
+      <div class="axe meet">
+        <h3>À l'intersection des deux</h3>
+        <p>Associer ces dimensions lorsque cela apporte une réelle valeur : comprendre les besoins, accompagner, puis réaliser des solutions.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. MISSION ET VISION -->
+<section class="mv band" id="mission" aria-labelledby="t-mission">
+  <div class="wrap">
+    <h2 id="t-mission">Mission et vision</h2>
+    <div class="grid">
+      <div>
+        <h3>Notre mission</h3>
+        <p class="big">Concevoir et développer des initiatives, des services et des solutions qui facilitent l'apprentissage, l'accompagnement des parcours et la résolution de problèmes concrets grâce à la connaissance, à l'innovation et à la technologie.</p>
+      </div>
+      <div>
+        <h3>Notre vision</h3>
+        <p class="big">Devenir un acteur reconnu pour sa capacité à associer développement humain et innovation technologique, en concevant des initiatives et des solutions utiles, accessibles et adaptées aux réalités de ses publics.</p>
+        <p>À long terme, Minara pourrait développer un écosystème de services, de ressources et de produits numériques, avec une capacité d'intervention dépassant le cadre d'un seul domaine ou d'un seul marché.</p>
+      </div>
+    </div>
+    <div class="reason">
+      <div>
+        <h3>Pourquoi Minara existe</h3>
+        <p>Contribuer à rendre les possibilités de développement, d'apprentissage et d'évolution plus accessibles, en associant accompagnement humain, transmission des connaissances et solutions numériques. Il ne s'agit pas simplement de fournir des outils ou des informations, mais de faciliter le passage entre un besoin, une possibilité et sa concrétisation.</p>
+      </div>
+      <div>
+        <h3>Notre promesse</h3>
+        <p>Transformer les besoins et les ambitions en possibilités concrètes grâce à la connaissance, à l'accompagnement et à l'innovation.</p>
+      </div>
+    </div>
+    <div class="values" aria-label="Nos valeurs">
+      <div><h3>Accessibilité</h3><p>Rendre les connaissances, les ressources et les possibilités plus accessibles.</p></div>
+      <div><h3>Utilité</h3><p>Privilégier les réponses à des besoins réels plutôt que l'innovation pour elle-même.</p></div>
+      <div><h3>Rigueur</h3><p>Construire des solutions fiables, documentées et cohérentes.</p></div>
+      <div><h3>Progression</h3><p>Valoriser l'apprentissage continu, l'amélioration et le développement des capacités.</p></div>
+      <div><h3>Innovation</h3><p>Explorer de nouvelles approches, technologies et méthodes pour résoudre les problèmes.</p></div>
+      <div><h3>Engagement</h3><p>Prendre au sérieux les besoins des personnes et des communautés auxquelles les initiatives s'adressent.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. DOMAINES D'ACTIVITÉ -->
+<section class="band" id="domaines" aria-labelledby="t-domaines">
+  <div class="wrap">
+    <h2 id="t-domaines">Nos domaines d'activité</h2>
+    <p class="lede">Notre mission s'articule autour de quatre domaines : former et transmettre des connaissances, accompagner les personnes dans leurs parcours, orienter et faciliter l'accès aux opportunités, concevoir des solutions numériques utiles et accessibles.</p>
+    <div class="poles">
+      <article class="pole">
+        <p class="n">Pôle 1</p>
+        <h3>Formation et ressources pédagogiques</h3>
+        <ul>
+          <li>Formations et apprentissage</li>
+          <li>Ressources pédagogiques</li>
+          <li>Vulgarisation scientifique et technologique</li>
+          <li>Initiation aux compétences numériques</li>
+          <li>Contenus éducatifs</li>
+        </ul>
+      </article>
+      <article class="pole">
+        <p class="n">Pôle 2</p>
+        <h3>Suivi et accompagnement</h3>
+        <ul>
+          <li>Suivi des apprenants</li>
+          <li>Accompagnement pédagogique</li>
+          <li>Suivi de progression</li>
+          <li>Évaluation et retour sur les apprentissages</li>
+          <li>Accompagnement de projets</li>
+        </ul>
+      </article>
+      <article class="pole">
+        <p class="n">Pôle 3</p>
+        <h3>Conseil et orientation</h3>
+        <ul>
+          <li>Orientation académique</li>
+          <li>Information sur les parcours</li>
+          <li>Accompagnement dans la recherche d'opportunités</li>
+          <li>Aide à la structuration de projets</li>
+          <li>Conseil adapté aux besoins des publics</li>
+        </ul>
+      </article>
+      <article class="pole">
+        <p class="n">Pôle 4</p>
+        <h3>Solutions numériques et innovation</h3>
+        <ul>
+          <li>Conception d'applications web et mobiles</li>
+          <li>Développement de plateformes</li>
+          <li>Automatisation de processus</li>
+          <li>Exploitation des données</li>
+          <li>Intelligence artificielle et solutions intelligentes</li>
+          <li>Outils numériques pour l'éducation et les organisations</li>
+        </ul>
+      </article>
+    </div>
+    <div class="arch" aria-label="Organisation de Minara">
+      <span>Minara Digital</span><i aria-hidden="true">→</i><span>Pôles d'activité</span><i aria-hidden="true">→</i><span>Produits et initiatives</span>
+    </div>
+  </div>
+</section>
+
+<section class="publics band" aria-labelledby="t-publics">
+  <div class="wrap">
+    <h2 id="t-publics">À qui s'adresse Minara</h2>
+    <p class="note">Ces publics sont des cibles potentielles, à confirmer selon les activités réellement développées.</p>
+    <div class="grid">
+      <div>
+        <h3>Publics individuels</h3>
+        <ul>
+          <li>Étudiants et élèves</li>
+          <li>Jeunes diplômés</li>
+          <li>Personnes en recherche d'orientation</li>
+          <li>Personnes souhaitant développer leurs compétences</li>
+          <li>Apprenants ayant besoin de ressources ou d'accompagnement</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Organisations et structures</h3>
+        <ul>
+          <li>Établissements d'enseignement</li>
+          <li>Associations et initiatives éducatives</li>
+          <li>Organismes de formation</li>
+          <li>Structures ayant des besoins en solutions numériques</li>
+          <li>Organisations souhaitant améliorer certains processus grâce au numérique</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. PRODUITS ET INITIATIVES -->
+<section class="produits band" id="produits" aria-labelledby="t-produits">
+  <div class="wrap">
+    <h2 id="t-produits">Nos produits et initiatives</h2>
+    <p class="lede">Chaque produit peut développer sa propre identité, tout en conservant une filiation clairement identifiable avec Minara.</p>
+    <div class="prod">
+      <article class="card main">
+        <p class="tag">Un produit de Minara Digital</p>
+        <h3>Sirakoura</h3>
+        <p>Sirakoura est consacré à la découverte et au suivi des opportunités d'admission parallèle et de poursuite d'études au Maroc. Il vise à faciliter l'accès à l'information sur les possibilités de poursuite d'études.</p>
+        <!-- LIEN À REMPLIR : remplacer ce <span> par
+             <a class="btn solid" href="https://ADRESSE-DE-SIRAKOURA">Découvrir Sirakoura</a>
+             une fois Sirakoura en ligne. -->
+        <span class="pending">Lien bientôt disponible</span>
+      </article>
+      <article class="card empty">
+        <p class="tag">Autres projets</p>
+        <h3>D'autres initiatives à venir</h3>
+        <p class="muted">De futurs produits ou initiatives pourront être rattachés à Minara selon leur nature et leur fonction. Leur nom, leur public et leur positionnement seront définis individuellement.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 6. ACTUALITÉS ET RESSOURCES -->
+<section class="news band" id="actualites" aria-labelledby="t-actus">
+  <div class="wrap">
+    <h2 id="t-actus">Actualités et ressources</h2>
+    <p class="lede">Minara communique sur sa vision, ses activités, ses initiatives et l'ensemble de ses projets.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>Actualités</h3>
+        <p class="muted">Aucune actualité n'est encore publiée. Les annonces et les ressources de Minara paraîtront ici.</p>
+        <!-- Pour ajouter une actualité : copier ce modèle au-dessus de ce commentaire.
+        <article>
+          <p class="note"><time datetime="AAAA-MM-JJ">JJ mois AAAA</time></p>
+          <h4>Titre de l'actualité</h4>
+          <p>Résumé en deux ou trois phrases.</p>
+        </article>
+        -->
+      </div>
+      <div class="card">
+        <h3>Nos canaux</h3>
+        <ul class="channels">
+          <li><b>WhatsApp</b><span>Communication directe et échanges avec la communauté</span></li>
+          <li><b>TikTok</b><span>Contenus courts, initiatives et vulgarisation</span></li>
+        </ul>
+        <p class="note" style="margin-top:14px">LinkedIn, Facebook, Instagram et YouTube seront ouverts progressivement.</p>
+        <!-- LIENS À REMPLIR : transformer chaque <b> en <a href="..."> quand les comptes sont publics. -->
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. CONTACT -->
+<section class="contact band" id="contact" aria-labelledby="t-contact">
+  <div class="wrap">
+    <div>
+      <h2 id="t-contact">Contact</h2>
+      <p class="lede">Une idée, un besoin, un projet ? Écrivez-nous.</p>
+    </div>
+    <div class="lines">
+      <div class="line">
+        <small>Adresse électronique</small>
+        <a href="mailto:contact.minara01@gmail.com">contact.minara01@gmail.com</a>
+      </div>
+      <div class="line">
+        <small>WhatsApp</small>
+        <a href="https://wa.me/212781584248">07 81 58 42 48</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong style="color:#fff">Minara Digital</strong> · Des idées aux possibilités.</p>
+    <p>© <span id="an">2026</span> Minara Digital · <a href="mailto:contact.minara01@gmail.com">contact.minara01@gmail.com</a></p>
+    <p>With love by ClyElizer</p>
+  </div>
+</footer>
+
+<script>
+{
+  const b = document.getElementById('menu'), n = document.getElementById('nav');
+  const set = o => { n.classList.toggle('open', o); b.setAttribute('aria-expanded', o); };
+  b.addEventListener('click', () => set(!n.classList.contains('open')));
+  n.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+  document.getElementById('an').textContent = new Date().getFullYear();
+}
+</script>
+</body>
+</html>
