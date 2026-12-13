@@ -1,0 +1,30 @@
+---
+import '@fontsource-variable/sora';
+import '@fontsource-variable/manrope';
+import '../styles/global.css';
+
+interface Props { title?: string; description?: string }
+const {
+  title = 'Minara Digital — Des idées aux possibilités.',
+  description = 'Formation, accompagnement, orientation et solutions numériques. Des idées aux possibilités.',
+} = Astro.props;
+---
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#070d24">
+  <!-- Adresse du site : à définir (canonical et og:url à ajouter). -->
+  <script is:inline>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <slot />
+</body>
+</html>

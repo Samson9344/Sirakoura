@@ -1,0 +1,42 @@
+---
+const liens = [
+  ['a-propos', 'À propos'],
+  ['mission', 'Mission'],
+  ['domaines', 'Domaines'],
+  ['produits', 'Produits'],
+  ['actualites', 'Actualités'],
+];
+---
+<header class="hd" id="hd">
+  <a class="brand" href="#accueil">
+    <!-- EMPLACEMENT DU LOGO : le logo officiel n'existe pas encore (plateforme de marque § 5.2).
+         Remplacer ce <span> par <img src="/logo.svg" alt="" width="36" height="36">. -->
+    <span class="logo-slot" title="Emplacement réservé au logo officiel">logo</span>
+    <span>Minara <b>Digital</b></span>
+  </a>
+  <button class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="Ouvrir le menu"><i></i><i></i></button>
+  <nav id="nav" aria-label="Navigation principale">
+    {liens.map(([id, nom]) => <a href={`#${id}`} data-spy={id}>{nom}</a>)}
+    <a class="nav-cta" href="#contact">Contact</a>
+  </nav>
+</header>
+
+<script>
+  const hd = document.getElementById('hd')!;
+  const burger = document.getElementById('burger')!;
+  const set = (o: boolean) => { hd.classList.toggle('open', o); burger.setAttribute('aria-expanded', String(o)); };
+  burger.addEventListener('click', () => set(!hd.classList.contains('open')));
+  hd.querySelector('nav')!.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) set(false); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+  const onScroll = () => hd.classList.toggle('solid', scrollY > 24);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // Lien actif selon la section visible
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-spy]')];
+  const spy = new IntersectionObserver((entries) => {
+    for (const en of entries) if (en.isIntersecting) {
+      links.forEach((l) => l.classList.toggle('on', l.dataset.spy === en.target.id));
+    }
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  links.forEach((l) => { const s = document.getElementById(l.dataset.spy!); if (s) spy.observe(s); });
+</script>

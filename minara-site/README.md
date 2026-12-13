@@ -1,41 +1,53 @@
 # Site institutionnel de Minara Digital
 
-Site statique écrit à la main (HTML + CSS, quelques lignes de JavaScript pour le menu mobile).
-Aucun framework, aucune étape de construction : le dossier se sert tel quel.
+Site **Astro** (sortie 100 % statique) : composants, contenu séparé de la mise en page,
+un peu de TypeScript pour l'interactivité. Le résultat (`dist/`) se sert comme de simples fichiers.
 
-Source du contenu : **plateforme de marque Minara Digital v1.0**. Rien n'y est affirmé
-qui n'y figure pas.
+Source du contenu : **plateforme de marque Minara Digital v1.0**. Rien n'y est affirmé qui n'y figure pas.
 
-## Fichiers
+## Commandes
 
-- `index.html` — les sept sections : Accueil, À propos, Mission et vision,
-  Domaines d'activité (avec les publics), Produits et initiatives, Actualités et ressources, Contact.
-- `assets/site.css` — styles, thème clair et sombre (suivant le système).
-- `assets/fonts/` — Manrope (SIL Open Font License), hébergée localement : aucun appel à Google Fonts.
+    npm install
+    npm run dev       # http://localhost:4321, rechargement à chaud
+    npm run build     # génère dist/
+    npm run preview   # sert dist/
 
-## Aperçu local
+Node 22.12 ou plus récent.
 
-Ouvrir `index.html` dans un navigateur, ou :
+## Où modifier quoi
 
-    python3 -m http.server 8080 --directory minara-site
+- `src/data/minara.ts` : **tout le texte** (piliers, valeurs, pôles, publics, canaux, contact, lien Sirakoura).
+- `src/pages/index.astro` : les sections de la page et leurs scripts.
+- `src/components/Hero.astro` : l'illustration animée « Une idée → des possibilités ».
+- `src/components/Header.astro` : en-tête, menu mobile, emplacement du logo.
+- `src/styles/global.css` : couleurs, typographies, mise en page.
 
-## Ce qui reste à définir (marqué dans le code par « À REMPLIR » ou « à définir »)
+## Interactivité
+
+- Héros : branches qui se dessinent, particules, halo qui suit la souris ; un clic sur un domaine ouvre le pôle correspondant.
+- À propos : diagramme Humain / Technologie au survol ou au toucher.
+- Mission et vision : onglets (Mission, Vision, Raison d'être, Promesse).
+- Valeurs : tuiles dépliables.
+- Domaines : onglets des quatre pôles (flèches du clavier), bascule Personnes / Organisations.
+- Sirakoura : carte qui suit le pointeur.
+- Contact : bouton « Copier » l'adresse, lien WhatsApp.
+- Tout est désactivé sous « réduire les animations » ; le contenu reste lisible sans JavaScript.
+
+## Ce qui reste à définir
 
 | Élément | Où | État |
 | --- | --- | --- |
-| Logo officiel | `index.html`, bloc `logo-slot` de l'en-tête | Emplacement réservé, aucun logo inventé |
-| Références colorimétriques | `assets/site.css`, variables `--cobalt`, `--nuit`, `--casse`, `--ardoise` | Valeurs provisoires dans la direction de la plateforme |
-| Accent secondaire | — | À définir (non utilisé) |
-| Typographies définitives | `assets/site.css`, `@font-face` | Manrope provisoire |
-| Adresse du site | `<head>` (canonical, og:url) | À définir |
-| Lien vers Sirakoura | section Produits, `span.pending` | « Lien bientôt disponible » |
-| Liens WhatsApp communauté / TikTok | section Actualités | Noms seuls, sans lien |
-| Actualités | section Actualités | Modèle commenté prêt à copier |
+| Logo officiel | `Header.astro`, `logo-slot` | Emplacement réservé |
+| Couleurs exactes | `global.css`, `:root` | Provisoires |
+| Accent secondaire | `--accent` | Orange corail **proposé**, à valider |
+| Typographies | `Base.astro` (Sora + Manrope) | Provisoires |
+| Adresse du site | `astro.config.mjs` (`site`), `Base.astro` | À définir |
+| Lien Sirakoura | `sirakouraUrl` dans `minara.ts` | Vide = « Lien bientôt disponible » |
+| Liens WhatsApp communauté / TikTok | `canaux` dans `minara.ts` | Vides |
 
 ## Mise en ligne à côté de Sirakoura
 
-Le dossier se sert comme fichiers statiques. Avec le Caddy de Sirakoura (`deploy/`),
-il suffit d'un bloc de site supplémentaire, par exemple :
+Copier `dist/` sur le serveur, puis un bloc dans le Caddyfile de Sirakoura (`deploy/`) :
 
     minara.example {
         root * /srv/minara-site
