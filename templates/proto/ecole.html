@@ -4,13 +4,14 @@
 {% block proto_banner %}<div class="demo-banner" role="region" aria-label="Avertissement">Prototype de l'espace Écoles, pas encore intégré. Données réelles relevées sur les sites officiels, en cours de vérification par l'équipe.</div>{% endblock %}
 {% block content %}
 <article class="ecole">
+  {% include "partials/back_link.html" with href="/ecoles/" label="Toutes les écoles" %}
   <figure class="ecole__cover">
     {% if media.photo %}<img src="{% static media.photo %}" alt="{{ inst.name }}">
     <figcaption>Photo : {{ profile.photo_credit|default:"crédit à préciser" }}</figcaption>
     {% else %}<div class="ecole__cover-empty"><span>Photo de l'établissement</span><span class="small">À ajouter, avec sa source et l'autorisation d'usage</span></div>{% endif %}
   </figure>
   <header class="stack ecole__head">
-    <p class="eyebrow"><a href="/ecoles/">Écoles</a> · {{ inst.city }}</p>
+    <p class="eyebrow">{{ inst.city }}</p>
     <div class="ecole__id">
       <div class="ecole__logo">{% if media.logo %}<img src="{% static media.logo %}" alt="Logo {{ inst.acronym }}">{% else %}<span class="ecole__logo-empty" aria-label="Logo à ajouter">{{ inst.acronym }}</span>{% endif %}</div>
       <div class="stack">
