@@ -4,14 +4,24 @@
 {% block proto_banner %}<div class="demo-banner" role="region" aria-label="Avertissement">Prototype de l'espace Écoles, pas encore intégré. Données réelles relevées sur les sites officiels, en cours de vérification par l'équipe.</div>{% endblock %}
 {% block content %}
 <article class="ecole">
+  <figure class="ecole__cover">
+    {% if media.photo %}<img src="{% static media.photo %}" alt="{{ inst.name }}">
+    <figcaption>Photo : {{ profile.photo_credit|default:"crédit à préciser" }}</figcaption>
+    {% else %}<div class="ecole__cover-empty"><span>Photo de l'établissement</span><span class="small">À ajouter, avec sa source et l'autorisation d'usage</span></div>{% endif %}
+  </figure>
   <header class="stack ecole__head">
     <p class="eyebrow"><a href="/ecoles/">Écoles</a> · {{ inst.city }}</p>
+    <div class="ecole__id">
+      <div class="ecole__logo">{% if media.logo %}<img src="{% static media.logo %}" alt="Logo {{ inst.acronym }}">{% else %}<span class="ecole__logo-empty" aria-label="Logo à ajouter">{{ inst.acronym }}</span>{% endif %}</div>
+      <div class="stack">
     <div class="cluster">
       <span class="badge ecole__sigle">{{ inst.acronym }}</span>
       <span class="badge badge--ok">{{ inst.get_sector_display }}</span>
       <span class="tag">{{ profile.domain }}</span>
     </div>
     <h1>{{ inst.name }}</h1>
+      </div>
+    </div>
     <div class="cluster">
       {% if inst.website %}<a class="btn btn--secondary" href="{{ inst.website }}" rel="noopener noreferrer" target="_blank">Site officiel ↗</a>{% endif %}
       <button class="btn btn--primary" type="button" aria-pressed="false" data-follow>Suivre cette école</button>

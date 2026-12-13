@@ -7,6 +7,7 @@ simulés ci-dessous, chacun avec son statut et sa source, comme le ferait FieldP
 
 from collections import defaultdict
 
+from django.contrib.staticfiles import finders
 from django.http import Http404
 from django.shortcuts import render
 
@@ -89,7 +90,8 @@ PROFILES = {
             ),
             (
                 "Frais",
-                "DBT en temps aménagé : 15 000 DH par an, selon l'avis ; temps initial non communiqué",
+                "DBT en temps aménagé : 15 000 DH par an, selon l'avis ; "
+                "temps initial non communiqué",
                 "to_check",
                 "",
                 "",
@@ -168,6 +170,18 @@ def _usual_calendar(opps):
     return rows, sorted(exams)
 
 
+def _media(slug):
+    """Logo et photo s'ils ont été déposés dans static/img/ecoles/ (sinon emplacement vide)."""
+    found = {}
+    for kind, exts in (("logo", ("svg", "png", "webp")), ("photo", ("jpg", "webp", "png"))):
+        for ext in exts:
+            path = f"img/ecoles/{slug}-{kind}.{ext}"
+            if finders.find(path):
+                found[kind] = path
+                break
+    return found
+
+
 def _card(inst):
     opps = _opps(inst)
     events = [e for o in opps for e in o.events.all()]
@@ -196,6 +210,7 @@ def detail(request, slug):
         "proto/ecole.html",
         {
             "inst": inst,
+            "media": _media(slug),
             "profile": PROFILES[slug],
             "opps": [(o, sorted(o.events.all(), key=lambda e: e.start)) for o in opps],
             "calendar_rows": rows,

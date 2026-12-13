@@ -20,7 +20,8 @@
     <p class="muted" role="status">{{ cards|length }} établissements · prototype limité à trois écoles</p>
     <h2 class="visually-hidden">Résultats</h2>
     <div class="card-grid">{% for c in cards %}
-      <article class="opp-card">
+      <article class="opp-card ecole-card">
+        <div class="ecole-card__media">{% if c.media.photo %}<img src="{% static c.media.photo %}" alt="">{% endif %}<div class="ecole__logo ecole__logo--sm">{% if c.media.logo %}<img src="{% static c.media.logo %}" alt="Logo {{ c.inst.acronym }}">{% else %}<span class="ecole__logo-empty">{{ c.inst.acronym }}</span>{% endif %}</div></div>
         <div class="cluster"><span class="badge ecole__sigle">{{ c.inst.acronym }}</span><span class="badge badge--ok">{{ c.inst.get_sector_display }}</span></div>
         <h3 class="opp-card__title"><a href="/ecoles/{{ c.inst.slug }}/">{{ c.inst.name }}</a></h3>
         <p class="muted">{{ c.inst.city }} · {{ c.profile.domain }}</p>
