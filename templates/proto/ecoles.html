@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Écoles{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/proto-ecoles.css' %}">{% endblock %}
+{% block proto_banner %}<div class="demo-banner" role="region" aria-label="Avertissement">Prototype de l'espace Écoles, pas encore intégré. Données réelles relevées sur les sites officiels, en cours de vérification par l'équipe.</div>{% endblock %}
+{% block content %}
+<header class="stack">
+  <p class="eyebrow">Écoles</p>
+  <h1>Les établissements</h1>
+  <p class="lead">Le profil de chaque école : ses admissions parallèles, son calendrier habituel, ses formations et ce qu'elle publie, avec les sources. Aucun classement.</p>
+</header>
+<div class="catalogue">
+  <form class="filters" method="get" aria-label="Filtres">
+    <div class="field"><label class="field__label" for="f-q">Recherche</label><input class="field__input" id="f-q" type="search" name="q" placeholder="Nom ou sigle"></div>
+    <div class="field"><label class="field__label" for="f-ville">Ville</label><select class="field__input" id="f-ville"><option>Toutes</option><option>Kénitra</option><option>Rabat</option></select></div>
+    <div class="field"><label class="field__label" for="f-statut">Statut</label><select class="field__input" id="f-statut"><option>Tous</option><option>Public</option><option>Privé</option></select></div>
+    <div class="field"><label class="field__label" for="f-dom">Domaine</label><select class="field__input" id="f-dom"><option>Tous</option><option>Informatique</option><option>Commerce et gestion</option><option>Technologie</option></select></div>
+    <div class="cluster"><button class="btn btn--primary" type="button">Filtrer</button></div>
+  </form>
+  <div class="stack">
+    <p class="muted" role="status">{{ cards|length }} établissements · prototype limité à trois écoles</p>
+    <h2 class="visually-hidden">Résultats</h2>
+    <div class="card-grid">{% for c in cards %}
+      <article class="opp-card">
+        <div class="cluster"><span class="badge ecole__sigle">{{ c.inst.acronym }}</span><span class="badge badge--ok">{{ c.inst.get_sector_display }}</span></div>
+        <h3 class="opp-card__title"><a href="/ecoles/{{ c.inst.slug }}/">{{ c.inst.name }}</a></h3>
+        <p class="muted">{{ c.inst.city }} · {{ c.profile.domain }}</p>
+        <p class="opp-card__meta">{{ c.count }} admission{{ c.count|pluralize }} parallèle{{ c.count|pluralize }} suivie{{ c.count|pluralize }}</p>
+        {% if c.last_close %}<p class="small">Dernière clôture : {{ c.last_close|date:"j F Y" }}</p>{% endif %}
+        <span class="badge badge--outline">2027-2028 pas encore publiée</span>
+      </article>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

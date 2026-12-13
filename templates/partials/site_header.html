@@ -5,6 +5,7 @@
       {% url 'catalog:calendar' as cal_url %}{% url 'catalog:catalogue' as cat_url %}
       <a href="{{ cal_url }}"{% if request.path == cal_url or request.path == "/" %} aria-current="page"{% endif %}>Calendrier</a>
       <a href="{{ cat_url }}"{% if request.path|slice:":11" == "/catalogue/" or request.path|slice:":14" == "/opportunites/" %} aria-current="page"{% endif %}>Catalogue</a>
+      <a href="/ecoles/"{% if request.path|slice:":8" == "/ecoles/" %} aria-current="page"{% endif %}>Écoles</a>
       {% if user.is_authenticated %}
         {% if user.is_staff %}<a href="{% url 'backoffice:dashboard' %}">Gestion</a>{% endif %}
         {% if not user.is_staff %}{% url 'accounts:space' as space_url %}

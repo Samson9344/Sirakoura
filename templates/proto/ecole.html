@@ -1,0 +1,106 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}{{ inst.name }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/proto-ecoles.css' %}"><script src="{% static 'js/proto-ecoles.js' %}" defer></script>{% endblock %}
+{% block proto_banner %}<div class="demo-banner" role="region" aria-label="Avertissement">Prototype de l'espace Écoles, pas encore intégré. Données réelles relevées sur les sites officiels, en cours de vérification par l'équipe.</div>{% endblock %}
+{% block content %}
+<article class="ecole">
+  <header class="stack ecole__head">
+    <p class="eyebrow"><a href="/ecoles/">Écoles</a> · {{ inst.city }}</p>
+    <div class="cluster">
+      <span class="badge ecole__sigle">{{ inst.acronym }}</span>
+      <span class="badge badge--ok">{{ inst.get_sector_display }}</span>
+      <span class="tag">{{ profile.domain }}</span>
+    </div>
+    <h1>{{ inst.name }}</h1>
+    <div class="cluster">
+      {% if inst.website %}<a class="btn btn--secondary" href="{{ inst.website }}" rel="noopener noreferrer" target="_blank">Site officiel ↗</a>{% endif %}
+      <button class="btn btn--primary" type="button" aria-pressed="false" data-follow>Suivre cette école</button>
+    </div>
+    <p class="muted small">Suivre une école met ses dates en avant dans votre calendrier personnalisé (réservé aux étudiants connectés).</p>
+  </header>
+
+  <div class="opp__layout">
+    <div class="stack-lg">
+      <section class="stack" aria-labelledby="t-admissions">
+        <div class="cluster cluster--between"><h2 id="t-admissions">Admissions parallèles</h2><a class="small" href="/calendrier/">Voir dans le calendrier →</a></div>
+        {% for opp, events in opps %}
+        <article class="card stack ecole__opp">
+          <div class="cluster cluster--between">
+            <span class="badge badge--mute">Campagne {{ opp.campaign }} close</span>
+            <span class="badge badge--warn">En vérification par l'équipe</span>
+          </div>
+          <h3>{{ opp.official_title }}</h3>
+          <p class="muted">{{ opp.program.title }}{% if opp.entry_level %} · entrée en {{ opp.get_entry_level_display }}{% endif %}{% if opp.get_pathway_display %} · {{ opp.get_pathway_display }}{% endif %}</p>
+          {% with ds=opp.accepted_diplomas.all %}{% if ds %}<ul class="cluster tags" aria-label="Diplômes acceptés">{% for d in ds %}<li class="tag">{{ d }}</li>{% endfor %}</ul>{% endif %}{% endwith %}
+          {% if events %}<ol class="ecole__dates">{% for e in events %}
+            <li class="cat--{{ e.category }}"><span class="ecole__dot" aria-hidden="true"></span><span class="ecole__date">{{ e.start|date:"j F Y" }}{% if e.end %} → {{ e.end|date:"j F" }}{% endif %}</span> <span>{{ e.title }}</span></li>{% endfor %}</ol>
+          {% else %}<p class="muted">Dates non communiquées sur l'avis.</p>{% endif %}
+          {% for s in opp.sources.all %}<p class="small"><a href="{{ s.url }}" rel="noopener noreferrer" target="_blank">{{ s }}</a></p>{% endfor %}
+        </article>
+        {% endfor %}
+        {% for title, note, url in profile.extra %}
+        <article class="card stack ecole__opp ecole__opp--lead">
+          <span class="badge badge--outline">Repérée, pas encore dans le catalogue</span>
+          <h3>{{ title }}</h3><p class="muted">{{ note }}</p>
+          <p class="small"><a href="{{ url }}" rel="noopener noreferrer" target="_blank">Avis officiel (PDF)</a></p>
+        </article>
+        {% endfor %}
+        <div class="empty"><p class="empty__title">Campagne 2027-2028 pas encore publiée.</p><p class="muted">Suivez l'école : sa prochaine date apparaîtra dans votre calendrier dès qu'elle sera vérifiée.</p></div>
+      </section>
+
+      <section class="card stack" aria-labelledby="t-habituel">
+        <h2 id="t-habituel">Calendrier habituel</h2>
+        <p class="muted">Période de candidature de chaque campagne, calculée à partir des avis validés dans Sirakoura.</p>
+        <div class="ucal" role="img" aria-label="Fenêtres de candidature par campagne{% for r in calendar_rows %} : {{ r.year }}, du {{ r.start|date:'j F' }} au {{ r.end|date:'j F' }}{% endfor %}">
+          <div class="ucal__months" aria-hidden="true"><span></span>{% for m in months %}<span>{{ m }}</span>{% endfor %}</div>
+          {% for r in calendar_rows %}<div class="ucal__row"><span class="ucal__year">{{ r.year }}</span><svg class="ucal__track" viewBox="0 0 365 28" preserveAspectRatio="none" aria-hidden="true">{% for m in month_lines %}<line x1="{{ m }}" x2="{{ m }}" y1="0" y2="28"/>{% endfor %}<rect x="{{ r.x }}" width="{{ r.w }}" y="6" height="16" rx="2"/></svg></div>{% endfor %}
+        </div>
+        {% if calendar_rows|length < 3 %}<p class="message message--info">Une seule campagne enregistrée pour l'instant : pas encore de tendance. Elle se dessinera au fil des années.</p>{% endif %}
+      </section>
+
+      {% if profile.programs %}
+      <section class="card stack" aria-labelledby="t-formations">
+        <h2 id="t-formations">Formations</h2>
+        {% for title, items, url in profile.programs %}
+        <div class="stack">
+          <div class="cluster cluster--between"><h3>{{ title }}</h3><span class="badge badge--ok">Vérifié · site officiel</span></div>
+          <ul class="ecole__programs">{% for it in items %}<li>{{ it }}</li>{% endfor %}</ul>
+        </div>
+        {% endfor %}
+      </section>
+      {% endif %}
+
+      <section class="ecole__mot" aria-labelledby="t-mot">
+        <div class="cluster cluster--between"><h2 id="t-mot">Le mot de Minara</h2><span class="ecole__mot-tag">Conseil de l'équipe, pas une information officielle</span></div>
+        <p class="ecole__mot-empty">Pas encore rédigé. Ici, un conseiller Minara dira pour quel profil cette admission convient, comment préparer le dossier et le concours, et les pièges fréquents.</p>
+        <p class="ecole__mot-meta">Rédigé par … · relu par … · prochaine relecture …</p>
+      </section>
+    </div>
+
+    <aside class="stack opp__aside">
+      <section class="card stack" aria-labelledby="t-bref">
+        <h2 id="t-bref" class="h3">En bref</h2>
+        <dl class="ecole__facts">
+          <div><dt>Ville</dt><dd>{{ inst.city }}</dd><dd><span class="badge badge--ok">Vérifié</span></dd></div>
+          <div><dt>Statut</dt><dd>{{ inst.get_sector_display }}</dd><dd><span class="badge badge--ok">Vérifié</span></dd></div>
+          {% for label, value, status, url, src in profile.facts %}
+          <div><dt>{{ label }}</dt>
+            {% if status == "not_published" %}<dd class="muted">Non communiqué par l'établissement</dd><dd><span class="badge badge--mute">Non communiqué</span></dd>
+            {% else %}<dd>{{ value }}</dd><dd>{% if status == "verified" %}<span class="badge badge--ok">Vérifié</span>{% else %}<span class="badge badge--warn">À vérifier</span>{% endif %}{% if url %} <a class="small" href="{{ url }}" rel="noopener noreferrer" target="_blank">{{ src }}</a>{% endif %}</dd>{% endif %}
+          </div>{% endfor %}
+        </dl>
+      </section>
+      <section class="card stack" aria-labelledby="t-sources">
+        <h2 id="t-sources" class="h3">Sources</h2>
+        <ul class="sources">
+          {% if inst.website %}<li><a href="{{ inst.website }}" rel="noopener noreferrer" target="_blank">Site officiel</a> <span class="badge badge--outline">Officielle</span></li>{% endif %}
+          {% for s in sources %}<li><a href="{{ s.url }}" rel="noopener noreferrer" target="_blank">{{ s }}</a> <span class="badge badge--outline">Officielle</span></li>{% endfor %}
+        </ul>
+        <p class="muted small">Relevé le 11 décembre 2026.</p>
+      </section>
+      <p class="muted small">Sirakoura ne classe pas les écoles et ne dit jamais si vous serez admis. Seules les conditions publiées par l'établissement font foi.</p>
+    </aside>
+  </div>
+</article>
+
+{% endblock %}

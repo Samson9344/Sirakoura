@@ -1,0 +1,36 @@
+/* PROTOTYPE « Écoles » : uniquement les pièces nouvelles, sur les jetons Carnet. */
+.ecole__head { margin-bottom: var(--s-8); }
+.ecole__head h1 { max-width: 22ch; }
+.ecole__sigle { background: var(--c-ink); color: var(--c-paper); }
+.ecole__opp h3 { font-size: 1.125rem; }
+.ecole__opp--lead { border-style: dashed; background: transparent; }
+.ecole__dates { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2); font-size: var(--fs-sm); }
+.ecole__dates li { display: grid; grid-template-columns: 12px 170px minmax(0, 1fr); gap: var(--s-2); align-items: baseline; }
+.ecole__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c-line-strong); }
+.ecole__dates .cat--application .ecole__dot { background: var(--cat-cand); }
+.ecole__dates .cat--exam .ecole__dot { background: var(--cat-exam); }
+.ecole__dates .cat--results .ecole__dot { background: var(--cat-res); }
+.ecole__dates .cat--enrolment .ecole__dot { background: var(--cat-insc); }
+.ecole__date { font-weight: 600; color: var(--c-text); }
+.ucal { display: flex; flex-direction: column; gap: var(--s-2); }
+.ucal__months, .ucal__row { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; }
+.ucal__months { grid-template-columns: 52px repeat(12, minmax(0, 1fr)); font-size: var(--fs-xs); color: var(--c-text-3); text-align: center; }
+.ucal__year { font-weight: 600; font-size: var(--fs-sm); }
+.ucal__track { display: block; width: 100%; height: 28px; background: var(--c-paper-sunk); border-radius: var(--r-sm); }
+.ucal__track line { stroke: var(--c-line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ucal__track rect { fill: var(--cat-cand); }
+.ecole__programs { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--s-2); }
+.ecole__programs li { padding: var(--s-2) var(--s-3); background: var(--c-white); border: 1px solid var(--c-line-soft); border-radius: var(--r-md); font-size: var(--fs-sm); }
+.ecole__mot { background: var(--c-ink); color: var(--c-paper); border-radius: var(--r-md); padding: var(--s-6) var(--s-8); display: flex; flex-direction: column; gap: var(--s-3); }
+.ecole__mot h2 { color: var(--c-paper); font-style: italic; font-weight: 500; }
+.ecole__mot-tag { font-size: var(--fs-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--c-terracotta-light); }
+.ecole__mot-empty { margin: 0; max-width: 65ch; line-height: 1.6; color: var(--c-ink-soft); }
+.ecole__mot-meta { margin: 0; font-size: var(--fs-sm); color: var(--c-ink-soft); opacity: 1; }
+.ecole__facts { margin: 0; display: flex; flex-direction: column; }
+.ecole__facts > div { display: flex; flex-direction: column; gap: 4px; padding: var(--s-3) 0; border-top: 1px solid var(--c-line-soft); }
+.ecole__facts > div:first-child { border-top: 0; padding-top: 0; }
+.ecole__facts dt { font-size: var(--fs-xs); font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--c-text-3); }
+.ecole__facts dd { margin: 0; }
+@media (max-width: 600px) { .ecole__dates li { grid-template-columns: 12px minmax(0, 1fr); } .ecole__dates li > span:last-child { grid-column: 2; } .ecole__mot { padding: var(--s-6); } .ucal__months span:nth-child(even) { visibility: hidden; } }
+.ecole__opp > .badge { align-self: flex-start; }
+.opp-card > .badge { align-self: flex-start; }
