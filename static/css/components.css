@@ -11,10 +11,17 @@
 .site-footer__inner { display: flex; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap; padding-block: var(--s-5); font-size: var(--fs-sm); color: var(--c-text-3); }
 @media (max-width: 720px) {
   .nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 20; justify-content: space-around; background: var(--c-paper-raised); border-top: 1px solid var(--c-line); padding-bottom: env(safe-area-inset-bottom); }
-  .nav a { flex: 1; text-align: center; border-bottom: 0; border-top: 2px solid transparent; min-height: 52px; display: flex; align-items: center; justify-content: center; }
+  .nav a { flex: 1; text-align: center; white-space: nowrap; padding-inline: 6px; border-bottom: 0; border-top: 2px solid transparent; min-height: 52px; display: flex; align-items: center; justify-content: center; }
   .nav a[aria-current="page"] { border-top-color: var(--c-terracotta); }
   body { padding-bottom: 60px; }
   .site-header .btn { white-space: nowrap; min-height: 40px; padding: 0 14px; }
+  .site-header__inner { gap: var(--s-3); }
+}
+/* Téléphones étroits (360 px) : le nom de marque et « Se déconnecter » tiennent sur une ligne sans se chevaucher. */
+@media (max-width: 400px) {
+  .brand { gap: var(--s-2); }
+  .brand__name { font-size: 1.125rem; letter-spacing: 0.03em; }
+  .site-header .btn { padding: 0 12px; }
 }
 
 /* ---------- Boutons ---------- */
@@ -106,8 +113,13 @@
 .bo__soon { display: flex; align-items: center; gap: var(--s-3); min-height: 44px; padding: 0 var(--s-3); color: #E1E9E4; font-size: 0.875rem; opacity: .55; }
 .bo__spacer { flex: 1; }
 .bo__who { font-size: 0.875rem; color: #E1E9E4; margin: 0 0 var(--s-2); }
-.tabs { display: flex; gap: var(--s-2); border-bottom: 1px solid var(--c-line); }
-.tabs a { padding: 10px 14px; text-decoration: none; color: var(--c-text-2); border-bottom: 2px solid transparent; }
+/* Une rangée d'onglets plus large que l'écran défile dans sa propre bande au lieu d'élargir la page. */
+.tabs { display: flex; gap: var(--s-2); border-bottom: 1px solid var(--c-line); max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.tabs a { flex-shrink: 0; white-space: nowrap; padding: 10px 14px; text-decoration: none; color: var(--c-text-2); border-bottom: 2px solid transparent; }
+@media (max-width: 720px) {
+  .tabs { gap: 0; }
+  .tabs a { flex-grow: 1; text-align: center; padding: 12px 6px; font-size: var(--fs-md); }
+}
 .tabs a[aria-current="page"] { color: var(--c-ink); font-weight: 600; border-bottom-color: var(--c-terracotta); }
 .steps { margin: 0; padding-left: 1.25rem; display: flex; flex-direction: column; gap: var(--s-2); }
 .qr { background: var(--c-white); border: 1px solid var(--c-line); border-radius: var(--r-md); padding: var(--s-4); width: fit-content; }
