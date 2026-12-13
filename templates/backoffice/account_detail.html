@@ -2,7 +2,7 @@
 {% block title %}{{ account.full_name|default:account.email }}{% endblock %}
 {% block content %}
 <header class="stack">
-  <p class="eyebrow"><a href="{% url 'backoffice:account_list' %}{% if account.is_staff %}?type=equipe{% endif %}">Comptes</a></p>
+  {% url 'backoffice:account_list' as back_href %}{% if account.is_staff %}{% include "partials/back_link.html" with href=back_href|add:"?type=equipe" label="Comptes" %}{% else %}{% include "partials/back_link.html" with href=back_href label="Comptes" %}{% endif %}
   <div class="cluster"><h1>{{ account.full_name|default:account.email }}</h1>{% include "backoffice/_status_badge.html" %}</div>
   <p class="muted">{{ account.email }} · {% if account.is_staff %}Équipe{% else %}Étudiant{% endif %} · créé le {{ account.date_joined|date:"d/m/Y" }}</p>
 </header>

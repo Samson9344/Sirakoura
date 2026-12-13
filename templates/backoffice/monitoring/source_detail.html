@@ -1,7 +1,7 @@
 {% extends "backoffice/base.html" %}
 {% block title %}{{ source }}{% endblock %}
 {% block content %}
-<header class="stack"><p class="eyebrow"><a href="{% url 'backoffice:monitoring_sources' %}">Sources</a></p><h1>{{ source }}</h1>
+<header class="stack">{% url 'backoffice:monitoring_sources' as back_href %}{% include "partials/back_link.html" with href=back_href label="Sources" %}<h1>{{ source }}</h1>
 <p class="muted"><a href="{{ source.url }}" rel="noopener noreferrer" target="_blank">{{ source.url }}</a>{% if source.opportunity %} · <a href="{% url 'backoffice:opportunity_detail' source.opportunity.pk %}">{{ source.opportunity.official_title }}</a>{% endif %}</p></header>
 <div class="grid-2">
   <section class="card stack"><h2>Surveillance</h2>
