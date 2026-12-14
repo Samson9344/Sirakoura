@@ -47,6 +47,8 @@ munauté / TikTok | `canaux` dans `minara.ts` | Vides |
 
 ## Mise en ligne à côté de Sirakoura
 
+Le build utilise des chemins relatifs : `dist/index.html` s'ouvre aussi en double-clic, sans serveur.
+
 Copier `dist/` sur le serveur, puis un bloc dans le Caddyfile de Sirakoura (`deploy/`) :
 
     minara.example {
