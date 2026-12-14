@@ -107,7 +107,8 @@ const annee = new Date().getFullYear();
         <p class="kicker dark">Produits et initiatives</p>
         <h2 id="t-prod" class="rv">Chaque produit a son identité, tous restent liés à Minara.</h2>
         <div class="prod-grid">
-          <article class="prod tilt rv">
+          <article class="prod main rv">
+            <svg class="prod-wave" viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 220C150 160 280 280 420 220C500 186 560 150 600 160"/><path class="o" d="M0 260C160 210 300 300 440 250C520 222 570 200 600 205"/></svg>
             <p class="prod-tag">Produit Minara</p>
             <h3>Sirakoura</h3>
             <p>Découvrir et suivre les admissions parallèles et les poursuites d'études au Maroc.</p>
@@ -168,8 +169,9 @@ const annee = new Date().getFullYear();
   </main>
 
   <footer class="ft">
-    <p><b>Minara Digital</b> · Des idées aux possibilités.</p>
-    <p>© {annee} Minara Digital</p>
+    <img src="/logo/minara-logo-blanc.svg" alt="Minara" width="116" height="30">
+    <p>Des idées aux possibilités.</p>
+    <p>© {annee} Minara</p>
     <p class="love">With love by ClyElizer</p>
   </footer>
 </Base>
@@ -228,18 +230,6 @@ const annee = new Date().getFullYear();
       catch { b.textContent = 'Sélectionnez l’adresse'; }
       setTimeout(() => (b.textContent = 'Copier'), 2000);
     });
-  }
-
-  // Carte qui suit le pointeur
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!reduce) for (const c of document.querySelectorAll<HTMLElement>('.tilt')) {
-    c.addEventListener('pointermove', (e) => {
-      const r = c.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-      c.style.transform = `perspective(900px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg)`;
-      c.style.setProperty('--gx', `${(x + 0.5) * 100}%`); c.style.setProperty('--gy', `${(y + 0.5) * 100}%`);
-    });
-    c.addEventListener('pointerleave', () => (c.style.transform = ''));
   }
 
   // Apparition au défilement

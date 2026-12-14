@@ -1,9 +1,9 @@
-# Site institutionnel de Minara Digital
+# Site institutionnel de Minara
 
 Site **Astro** (sortie 100 % statique) : composants, contenu séparé de la mise en page,
 un peu de TypeScript pour l'interactivité. Le résultat (`dist/`) se sert comme de simples fichiers.
 
-Source du contenu : **plateforme de marque Minara Digital v1.0**. Rien n'y est affirmé qui n'y figure pas.
+Source du contenu : **plateforme de marque v1.0**. Identité : **guide de style et d'identité visuelle Minara** (Bleu Cobalt #2857EC, Orange Accent #F06647, Crème #F3EFE6, Navy Profond #1C1E25, Plus Jakarta Sans).
 
 ## Commandes
 
@@ -29,21 +29,21 @@ Node 22.12 ou plus récent.
 - Mission et vision : onglets (Mission, Vision, Raison d'être, Promesse).
 - Valeurs : tuiles dépliables.
 - Domaines : onglets des quatre pôles (flèches du clavier), bascule Personnes / Organisations.
-- Sirakoura : carte qui suit le pointeur.
 - Contact : bouton « Copier » l'adresse, lien WhatsApp.
-- Tout est désactivé sous « réduire les animations » ; le contenu reste lisible sans JavaScript.
+- Tout est désactivé sous « réduire les an## Logo
+
+`public/logo/` : symbole M redessiné en SVG d'après l'image fournie, mot-symbole « Minara » en Plus Jakarta Sans Bold vectorisé (aucune police requise) :
+`minara-logo.svg`, `minara-logo-signature.svg` (avec « Des idées aux possibilités. »), `minara-logo-centre.svg`, `minara-logo-blanc.svg` (fonds foncés), `minara-symbole.svg`, `minara-symbole-mono-blanc.svg`, `minara-icone-app.svg` (aussi favicon).
 
 ## Ce qui reste à définir
 
 | Élément | Où | État |
 | --- | --- | --- |
-| Logo officiel | `Header.astro`, `logo-slot` | Emplacement réservé |
-| Couleurs exactes | `global.css`, `:root` | Provisoires |
-| Accent secondaire | `--accent` | Orange corail **proposé**, à valider |
-| Typographies | `Base.astro` (Sora + Manrope) | Provisoires |
 | Adresse du site | `astro.config.mjs` (`site`), `Base.astro` | À définir |
-| Lien Sirakoura | `sirakouraUrl` dans `minara.ts` | Vide = « Lien bientôt disponible » |
-| Liens WhatsApp communauté / TikTok | `canaux` dans `minara.ts` | Vides |
+| Lien Sirakoura | `sirakouraUrl` dans `src/data/minara.ts` | Vide = « Lien bientôt disponible » |
+| Liens WhatsApp communauté / TikTok | `canaux` dans `src/data/minara.ts` | Vides |
+
+munauté / TikTok | `canaux` dans `minara.ts` | Vides |
 
 ## Mise en ligne à côté de Sirakoura
 

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 470" role="img"><title>Minara</title><g transform="translate(0,-14)"><defs><clipPath id="sc"><path d="M22 470C70 320 140 100 235 100C300 100 335 170 393 255C450 170 485 100 550 100C645 100 712 320 762 470C700 482 640 455 615 405C590 345 570 285 545 250C500 320 465 405 393 405C320 405 285 320 240 250C215 285 195 345 170 405C145 455 85 482 22 470Z"/></clipPath>
+<radialGradient id="sa" cx="393" cy="410" r="190" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0a2389" stop-opacity=".6"/><stop offset="1" stop-color="#0a2389" stop-opacity="0"/></radialGradient>
+<radialGradient id="sb" cx="585" cy="215" r="130" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0a2389" stop-opacity=".38"/><stop offset="1" stop-color="#0a2389" stop-opacity="0"/></radialGradient>
+<radialGradient id="sd" cx="300" cy="215" r="120" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0a2389" stop-opacity=".22"/><stop offset="1" stop-color="#0a2389" stop-opacity="0"/></radialGradient></defs>
+<path d="M22 470C70 320 140 100 235 100C300 100 335 170 393 255C450 170 485 100 550 100C645 100 712 320 762 470C700 482 640 455 615 405C590 345 570 285 545 250C500 320 465 405 393 405C320 405 285 320 240 250C215 285 195 345 170 405C145 455 85 482 22 470Z" fill="#2857EC"/>
+<g clip-path="url(#sc)"><rect width="780" height="500" fill="url(#sd)"/><rect width="780" height="500" fill="url(#sb)"/><rect width="780" height="500" fill="url(#sa)"/></g>
+<circle cx="393" cy="80" r="56" fill="#F06647"/></g></svg>

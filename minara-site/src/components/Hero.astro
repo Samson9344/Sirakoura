@@ -4,14 +4,17 @@ const ys = [70, 170, 290, 390];
 const paths = ys.map((y) => `M70 230C170 230 190 ${y} 300 ${y}H440`);
 ---
 <section class="hero" id="accueil" aria-labelledby="t-hero">
-  <div class="hero-glow" aria-hidden="true"></div>
+  <svg class="waves" viewBox="0 0 1440 600" preserveAspectRatio="none" aria-hidden="true">
+    <path class="w1" d="M0 470C240 400 420 560 720 500C1020 440 1180 330 1440 380V600H0Z"/>
+    <path class="w2" d="M0 540C300 470 520 600 820 560C1100 522 1260 450 1440 470"/>
+  </svg>
   <div class="hero-in">
     <div class="hero-txt rv">
-      <p class="kicker">Minara Digital</p>
-      <h1 id="t-hero">Des idées<br>aux <span class="grad">possibilités.</span></h1>
+      <p class="kicker">Minara</p>
+      <h1 id="t-hero">Des idées<br>aux <span class="swash">possibilités.<svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16C70 4 150 4 296 12"/></svg></span></h1>
       <p class="hero-sub">Formation, accompagnement, orientation et solutions numériques, au service de besoins concrets.</p>
       <div class="cta">
-        <a class="btn btn-accent" href="#domaines">Découvrir nos domaines</a>
+        <a class="btn btn-cobalt" href="#domaines">Découvrir nos domaines</a>
         <a class="btn btn-line" href="#contact">Nous écrire</a>
       </div>
     </div>
@@ -20,11 +23,9 @@ const paths = ys.map((y) => `M70 230C170 230 190 ${y} 300 ${y}H440`);
       <svg viewBox="0 0 560 460" role="img" aria-labelledby="art-t">
         <title id="art-t">Une idée se ramifie en quatre domaines : former, accompagner, orienter, concevoir.</title>
         <defs>
-          <radialGradient id="seed"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#ffd2bf"/><stop offset="1" stop-color="#ff6b3d" stop-opacity="0"/></radialGradient>
-          <linearGradient id="door" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d7bff"/><stop offset="1" stop-color="#0047ab"/></linearGradient>
-          <linearGradient id="branch" x1="0" x2="1"><stop offset="0" stop-color="#ff8a5c"/><stop offset="1" stop-color="#8fb3ff"/></linearGradient>
-        </defs>
-        <g class="grid-lines" stroke="#fff" stroke-opacity=".06">
+          <radialGradient id="seed"><stop offset="0" stop-color="#F06647" stop-opacity=".35"/><stop offset="1" stop-color="#F06647" stop-opacity="0"/></radialGradient>
+                            </defs>
+        <g class="grid-lines">
           <path d="M0 115H560M0 230H560M0 345H560M140 0V460M280 0V460M420 0V460"/>
         </g>
         {poles.map((p, i) => (
@@ -36,12 +37,12 @@ const paths = ys.map((y) => `M70 230C170 230 190 ${y} 300 ${y}H440`);
             </circle>
             <circle class="b-node" cx="300" cy={ys[i]} r="8" />
             <text class="b-label" x="300" y={ys[i] - 18} text-anchor="middle">{p.verbe}</text>
-            <rect class="b-door" x="440" y={ys[i] - 28} width="92" height="56" rx="16" fill="url(#door)" />
+            <rect class="b-door" x="440" y={ys[i] - 28} width="92" height="56" rx="28" />
             <path class="b-arrow" d={`M474 ${ys[i]}h24m-9-9 9 9-9 9`} />
           </g>
         ))}
         <circle cx="70" cy="230" r="60" fill="url(#seed)" class="seed-glow"/>
-        <circle cx="70" cy="230" r="14" fill="#fff"/>
+        <circle cx="70" cy="230" r="15" fill="#F06647"/>
         <text x="70" y="305" text-anchor="middle" class="cap">Une idée</text>
         <text x="486" y="448" text-anchor="middle" class="cap">Des possibilités</text>
       </svg>
@@ -51,12 +52,6 @@ const paths = ys.map((y) => `M70 230C170 230 190 ${y} 300 ${y}H440`);
 </section>
 
 <script>
-  const hero = document.querySelector<HTMLElement>('.hero')!;
-  hero.addEventListener('pointermove', (e) => {
-    const r = hero.getBoundingClientRect();
-    hero.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
-    hero.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
-  });
   const go = (id: string) => {
     window.dispatchEvent(new CustomEvent('pole:select', { detail: id }));
     document.getElementById('domaines')?.scrollIntoView();
