@@ -42,3 +42,17 @@ def test_login_points_to_signup_form(client):
     html = client.get("/connexion/").content.decode()
     assert "https://forms.gle/b96rVLFBbHc9jSr56" in html
     assert "mailto:contact.minara01@gmail.com" in html
+
+
+@pytest.mark.django_db
+def test_install_banner_on_public_and_login_pages(client):
+    for url in ("/", "/connexion/"):
+        html = client.get(url).content.decode()
+        assert "data-install-banner" in html
+        assert "Télécharger l&#x27;application" in html or "Télécharger l'application" in html
+
+
+@pytest.mark.django_db
+def test_install_banner_absent_from_backoffice(editor_client):
+    html = editor_client.get("/gestion/").content.decode()
+    assert "data-install-banner" not in html

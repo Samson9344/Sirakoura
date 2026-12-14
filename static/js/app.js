@@ -20,3 +20,46 @@ document.addEventListener("click", (event) => {
     history.back();
   }
 });
+
+// Bandeau « Télécharger l'application » (PWA). Masqué si l'app tourne déjà installée
+// ou si l'utilisateur l'a fermé. Sur Chrome, Edge et Android, ouvre la fenêtre d'installation
+// du navigateur ; ailleurs (iPhone, Firefox…), affiche la marche à suivre.
+(() => {
+  const banner = document.querySelector("[data-install-banner]");
+  if (!banner) return;
+  const DISMISS_KEY = "sirakoura-install-ferme";
+  const installed = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  let dismissed = false;
+  try { dismissed = localStorage.getItem(DISMISS_KEY) === "1"; } catch (e) { dismissed = false; }
+  if (installed || dismissed) { banner.hidden = true; return; }
+
+  let deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    deferredPrompt = event;
+  });
+  window.addEventListener("appinstalled", () => { banner.hidden = true; });
+
+  const help = banner.querySelector("[data-install-help]");
+  const ua = navigator.userAgent;
+  const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  banner.querySelector("[data-install-action]").addEventListener("click", async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const choice = await deferredPrompt.userChoice.catch(() => null);
+      deferredPrompt = null;
+      if (choice && choice.outcome === "accepted") banner.hidden = true;
+      return;
+    }
+    help.textContent = isIOS
+      ? "Sur iPhone : dans Safari, touchez le bouton Partager, puis « Sur l'écran d'accueil »."
+      : "Ouvrez le menu de votre navigateur, puis choisissez « Installer l'application » ou « Ajouter à l'écran d'accueil ».";
+    help.hidden = false;
+  });
+
+  banner.querySelector("[data-install-close]").addEventListener("click", () => {
+    banner.hidden = true;
+    try { localStorage.setItem(DISMISS_KEY, "1"); } catch (e) { /* navigation privée */ }
+  });
+})();
