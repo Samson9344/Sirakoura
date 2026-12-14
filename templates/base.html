@@ -18,6 +18,7 @@
 </head>
 <body class="{% block body_class %}{% endblock %}">
   <a class="skip-link" href="#contenu">Aller au contenu</a>
+  {% block install_banner %}{% include "partials/install_banner.html" %}{% endblock %}
   {% if DEMO_MODE %}<div class="demo-banner" role="region" aria-label="Avertissement">Mode démonstration : les données affichées sont fictives.</div>{% endif %}
   {% block body %}
     {% include "partials/site_header.html" %}

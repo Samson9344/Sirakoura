@@ -149,6 +149,18 @@ PROCRASTINATE_ON_APP_READY = "apps.core.tasks.on_app_ready"
 # Identité du site
 SITE_NAME = "Sirakoura"
 SITE_TAGLINE = "Une nouvelle voie vers votre avenir."
+
+# Contact public de Minara et liens du pied de page. Un réseau sans adresse n'est pas affiché.
+CONTACT_EMAIL = env("CONTACT_EMAIL", "contact.minara01@gmail.com")
+CONTACT_WHATSAPP = env("CONTACT_WHATSAPP", "07 81 58 42 48")
+SIGNUP_FORM_URL = env("SIGNUP_FORM_URL", "https://forms.gle/b96rVLFBbHc9jSr56")
+SOCIAL_LINKS = {
+    "instagram": env("SOCIAL_INSTAGRAM_URL", ""),
+    "facebook": env("SOCIAL_FACEBOOK_URL", ""),
+    "linkedin": env("SOCIAL_LINKEDIN_URL", ""),
+    "youtube": env("SOCIAL_YOUTUBE_URL", ""),
+    "tiktok": env("SOCIAL_TIKTOK_URL", ""),
+}
 DEMO_MODE = env_bool("SIRAKOURA_DEMO_MODE", False)
 
 LOGGING = {

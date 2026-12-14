@@ -3,4 +3,15 @@
     <span>{{ SITE_NAME }} · un service Minara · <a href="{% url 'catalog:about' %}">À propos</a> · <a href="{% url 'catalog:privacy' %}">Confidentialité</a> · <a href="{% url 'catalog:history' %}">Campagnes passées</a></span>
     <span>Les informations publiées viennent des sources officielles citées. Vérifiez toujours auprès de l'établissement.</span>
   </div>
+  {% if CONTACT_LINKS %}
+  <div class="container site-footer__contact">
+    <span class="site-footer__contact-title">Nous joindre</span>
+    <ul class="social-links" aria-label="Contact et réseaux de Sirakoura">
+      {% for link in CONTACT_LINKS %}
+      <li><a class="social-link" href="{{ link.url }}" aria-label="{{ link.label }}" title="{{ link.label }}"{% if link.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{% include "partials/icon.html" with name=link.icon %}</a></li>
+      {% endfor %}
+    </ul>
+    {% if CONTACT_EMAIL %}<a class="site-footer__mail" href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a>{% endif %}
+  </div>
+  {% endif %}
 </footer>

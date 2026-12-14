@@ -1,0 +1,8 @@
+{# Bandeau d'installation de la PWA : app.js le masque si l'app est déjà installée ou si le bandeau a été fermé. #}
+<div class="install-banner" role="region" aria-label="Installer l'application" data-install-banner>
+  <button type="button" class="install-banner__action" data-install-action>
+    {% include "partials/icon.html" with name="download" %}<span>Télécharger l'application</span>
+  </button>
+  <p class="install-banner__help" data-install-help hidden></p>
+  <button type="button" class="install-banner__close" data-install-close aria-label="Masquer ce bandeau">{% include "partials/icon.html" with name="close" %}</button>
+</div>
