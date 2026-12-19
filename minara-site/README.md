@@ -45,16 +45,25 @@ Node 22.12 ou plus récent.
 
 munauté / TikTok | `canaux` dans `minara.ts` | Vides |
 
-## Mise en ligne à côté de Sirakoura
+## Mise en ligne : GitHub Pages
 
-Le build utilise des chemins relatifs : `dist/index.html` s'ouvre aussi en double-clic, sans serveur.
+Le site est publié par le workflow `.github/workflows/minara-site.yml` : il est construit à chaque
+pull request qui touche `minara-site/`, et publié sur GitHub Pages à chaque fusion dans `main`.
+Hébergement gratuit, HTTPS compris, indépendant du serveur de Sirakoura.
 
-Copier `dist/` sur le serveur, puis un bloc dans le Caddyfile de Sirakoura (`deploy/`) :
+Activation, une seule fois : dépôt › **Settings › Pages › Build and deployment › Source : GitHub Actions**,
+puis relancer le workflow « Site Minara » (onglet Actions › Run workflow) ou fusionner une modification.
 
-    minara.example {
-        root * /srv/minara-site
-        file_server
-        encode zstd gzip
-    }
+Adresse provisoire : `https://samson9344.github.io/Sirakoura/` (les chemins relatifs du build
+fonctionnent dans ce sous-dossier). Le build s'ouvre toujours aussi en double-clic, sans serveur.
 
-(le domaine est à définir).
+### Brancher le domaine, une fois choisi
+
+1. Créer `public/CNAME` contenant le domaine seul (exemple : `minara.me`).
+2. Renseigner `site` dans `astro.config.mjs` avec `https://` + ce domaine.
+3. Chez le fournisseur DNS : pour le domaine nu, quatre enregistrements A vers
+   185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153 ; pour `www`, un CNAME vers
+   `samson9344.github.io`.
+4. Settings › Pages : saisir le domaine, attendre la vérification, cocher **Enforce HTTPS**.
+5. Conseillé : vérifier le domaine dans les réglages Pages du compte GitHub, pour qu'il ne puisse
+   pas être repris par un autre dépôt.
