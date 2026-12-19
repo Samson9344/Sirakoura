@@ -1,0 +1,63 @@
+---
+import { poles } from '../data/minara';
+const ys = [70, 170, 290, 390];
+const paths = ys.map((y) => `M70 230C170 230 190 ${y} 300 ${y}H440`);
+---
+<section class="hero" id="accueil" aria-labelledby="t-hero">
+  <svg class="waves" viewBox="0 0 1440 600" preserveAspectRatio="none" aria-hidden="true">
+    <path class="w1" d="M0 470C240 400 420 560 720 500C1020 440 1180 330 1440 380V600H0Z"/>
+    <path class="w2" d="M0 540C300 470 520 600 820 560C1100 522 1260 450 1440 470"/>
+  </svg>
+  <div class="hero-in">
+    <div class="hero-txt rv">
+      <p class="kicker">Minara</p>
+      <h1 id="t-hero">Des idées<br>aux <span class="swash">possibilités.<svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16C70 4 150 4 296 12"/></svg></span></h1>
+      <p class="hero-sub">Formation, accompagnement, orientation et solutions numériques, au service de besoins concrets.</p>
+      <div class="cta">
+        <a class="btn btn-cobalt" href="#domaines">Découvrir nos domaines</a>
+        <a class="btn btn-line" href="#contact">Nous écrire</a>
+      </div>
+    </div>
+
+    <figure class="hero-art rv">
+      <svg viewBox="0 0 560 460" role="img" aria-labelledby="art-t">
+        <title id="art-t">Une idée se ramifie en quatre domaines : former, accompagner, orienter, concevoir.</title>
+        <defs>
+          <radialGradient id="seed"><stop offset="0" stop-color="#F06647" stop-opacity=".35"/><stop offset="1" stop-color="#F06647" stop-opacity="0"/></radialGradient>
+                            </defs>
+        <g class="grid-lines">
+          <path d="M0 115H560M0 230H560M0 345H560M140 0V460M280 0V460M420 0V460"/>
+        </g>
+        {poles.map((p, i) => (
+          <g class="branch" data-pole={p.id} tabindex="0" role="button" aria-label={`${p.verbe} : voir ce domaine`}>
+            <path class="b-hit" d={paths[i]} />
+            <path class="b-line" d={paths[i]} pathLength="1" style={`--d:${0.15 * i}s`} />
+            <circle class="particle" r="3.5">
+              <animateMotion dur={`${3.2 + i * 0.5}s`} begin={`${i * 0.6}s`} repeatCount="indefinite" path={paths[i]} />
+            </circle>
+            <circle class="b-node" cx="300" cy={ys[i]} r="8" />
+            <text class="b-label" x="300" y={ys[i] - 18} text-anchor="middle">{p.verbe}</text>
+            <rect class="b-door" x="440" y={ys[i] - 28} width="92" height="56" rx="28" />
+            <path class="b-arrow" d={`M474 ${ys[i]}h24m-9-9 9 9-9 9`} />
+          </g>
+        ))}
+        <circle cx="70" cy="230" r="60" fill="url(#seed)" class="seed-glow"/>
+        <circle cx="70" cy="230" r="15" fill="#F06647"/>
+        <text x="70" y="305" text-anchor="middle" class="cap">Une idée</text>
+        <text x="486" y="448" text-anchor="middle" class="cap">Des possibilités</text>
+      </svg>
+      <figcaption>Touchez un domaine pour l'explorer.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<script>
+  const go = (id: string) => {
+    window.dispatchEvent(new CustomEvent('pole:select', { detail: id }));
+    document.getElementById('domaines')?.scrollIntoView();
+  };
+  for (const g of document.querySelectorAll<SVGGElement>('.branch')) {
+    g.addEventListener('click', () => go(g.dataset.pole!));
+    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(g.dataset.pole!); } });
+  }
+</script>

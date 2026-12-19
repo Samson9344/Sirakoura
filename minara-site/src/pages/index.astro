@@ -1,0 +1,240 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import { contact, sirakouraUrl, piliers, valeurs, poles, publics, canaux, canauxAVenir } from '../data/minara';
+
+const icones: Record<string, string> = {
+  former: 'M4 9l8-4 8 4-8 4-8-4zm3 2v4c0 1.5 2.5 3 5 3s5-1.5 5-3v-4',
+  accompagner: 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 3-5 6-5s6 2 6 5m-1-4.6c.9-.3 1.9-.4 3-.4 3 0 6 2 6 5',
+  orienter: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm3.5 5.5-2 5-5 2 2-5 5-2z',
+  concevoir: 'M8 8l-4 4 4 4m8-8 4 4-4 4M14 5l-4 14',
+};
+const annee = new Date().getFullYear();
+---
+<Base>
+  <Header />
+  <main id="contenu">
+    <Hero />
+
+    <!-- À PROPOS -->
+    <section class="sec about" id="a-propos" aria-labelledby="t-about">
+      <div class="in two">
+        <div class="rv">
+          <p class="kicker dark">À propos</p>
+          <h2 id="t-about">Plus qu'un produit : une structure qui porte plusieurs initiatives.</h2>
+          <p class="lead">Minara part des besoins réels et y répond de façon pédagogique, humaine ou technologique, selon ce qui est utile.</p>
+        </div>
+        <div class="venn rv" id="venn">
+          <div class="venn-art">
+          <button class="v v-h" data-cap="Formation, apprentissage, orientation, accompagnement.">Humain</button>
+          <button class="v v-t" data-cap="Produits, applications et solutions numériques.">Technologie</button>
+          <button class="v-mid" data-cap="Minara associe les deux quand cela apporte une réelle valeur.">Minara</button>
+          </div>
+          <p class="v-cap" id="vcap" aria-live="polite">Minara associe les deux quand cela apporte une réelle valeur.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MISSION ET VISION -->
+    <section class="sec mv" id="mission" aria-labelledby="t-mv">
+      <div class="in">
+        <p class="kicker">Mission et vision</p>
+        <h2 id="t-mv" class="sr">Mission et vision</h2>
+        <div class="tabs rv" role="tablist" aria-label="Mission et vision">
+          {piliers.map((p, i) => (
+            <button role="tab" id={`tab-${p.id}`} aria-controls={`pan-${p.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{p.label}</button>
+          ))}
+        </div>
+        {piliers.map((p, i) => (
+          <p class="mv-panel" role="tabpanel" id={`pan-${p.id}`} aria-labelledby={`tab-${p.id}`} hidden={i !== 0}>{p.text}</p>
+        ))}
+
+        <h3 class="mv-sub">Nos valeurs</h3>
+        <div class="vals">
+          {valeurs.map((v) => (
+            <details class="val rv">
+              <summary>{v.nom}<span aria-hidden="true">+</span></summary>
+              <p>{v.text}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- DOMAINES -->
+    <section class="sec" id="domaines" aria-labelledby="t-dom">
+      <div class="in">
+        <p class="kicker dark">Domaines d'activité</p>
+        <h2 id="t-dom" class="rv">Quatre pôles, une même approche.</h2>
+        <div class="poles rv">
+          <div class="pole-tabs" role="tablist" aria-label="Pôles d'activité">
+            {poles.map((p, i) => (
+              <button role="tab" id={`pt-${p.id}`} data-pole={p.id} aria-controls={`pp-${p.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icones[p.id]} /></svg>
+                <span>{p.verbe}</span>
+              </button>
+            ))}
+          </div>
+          {poles.map((p, i) => (
+            <div class="pole-panel" role="tabpanel" id={`pp-${p.id}`} aria-labelledby={`pt-${p.id}`} hidden={i !== 0}>
+              <p class="pole-n">Pôle {i + 1}</p>
+              <h3>{p.titre}</h3>
+              <p class="lead">{p.resume}</p>
+              <ul class="chips">{p.items.map((it) => <li>{it}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+
+        <div class="pub rv">
+          <div class="pub-head">
+            <h3>Pour qui ?</h3>
+            <div class="seg" role="group" aria-label="Choisir un public">
+              <button aria-pressed="true" data-pub="personnes">Personnes</button>
+              <button aria-pressed="false" data-pub="organisations">Organisations</button>
+            </div>
+          </div>
+          <ul class="chips light" data-list="personnes">{publics.personnes.map((x) => <li>{x}</li>)}</ul>
+          <ul class="chips light" data-list="organisations" hidden>{publics.organisations.map((x) => <li>{x}</li>)}</ul>
+          <p class="note">Publics envisagés, à confirmer selon les activités développées.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRODUITS -->
+    <section class="sec prods" id="produits" aria-labelledby="t-prod">
+      <div class="in">
+        <p class="kicker dark">Produits et initiatives</p>
+        <h2 id="t-prod" class="rv">Chaque produit a son identité, tous restent liés à Minara.</h2>
+        <div class="prod-grid">
+          <article class="prod main rv">
+            <svg class="prod-wave" viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 220C150 160 280 280 420 220C500 186 560 150 600 160"/><path class="o" d="M0 260C160 210 300 300 440 250C520 222 570 200 600 205"/></svg>
+            <p class="prod-tag">Produit Minara</p>
+            <h3>Sirakoura</h3>
+            <p>Découvrir et suivre les admissions parallèles et les poursuites d'études au Maroc.</p>
+            {sirakouraUrl
+              ? <a class="btn btn-white" href={sirakouraUrl}>Découvrir Sirakoura</a>
+              : <span class="pill-soon">Lien bientôt disponible</span>}
+          </article>
+          <article class="prod next rv">
+            <p class="prod-tag">À venir</p>
+            <h3>D'autres initiatives</h3>
+            <p>De futurs produits rejoindront Minara, chacun avec son nom et son public.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACTUALITÉS ET RESSOURCES -->
+    <section class="sec news" id="actualites" aria-labelledby="t-news">
+      <div class="in two">
+        <div class="rv">
+          <p class="kicker dark">Actualités et ressources</p>
+          <h2 id="t-news">Bientôt ici.</h2>
+          <p class="lead">Aucune actualité publiée pour l'instant.</p>
+        </div>
+        <div class="rv">
+          <h3>Nos canaux</h3>
+          <ul class="canaux">
+            {canaux.map((c) => (
+              <li>{c.url ? <a href={c.url}>{c.nom}</a> : <b>{c.nom}</b>}<span>{c.role}</span></li>
+            ))}
+          </ul>
+          <p class="note">Bientôt : {canauxAVenir.join(', ')}.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="sec contact" id="contact" aria-labelledby="t-contact">
+      <div class="in two">
+        <div class="rv">
+          <p class="kicker">Contact</p>
+          <h2 id="t-contact">Une idée, un besoin, un projet ?</h2>
+        </div>
+        <div class="c-lines rv">
+          <div class="c-line">
+            <small>E-mail</small>
+            <a href={`mailto:${contact.email}`}>{contact.email}</a>
+            <button class="copy" data-copy={contact.email}>Copier</button>
+          </div>
+          <div class="c-line">
+            <small>WhatsApp</small>
+            <a href={contact.whatsappUrl}>{contact.whatsapp}</a>
+            <a class="copy" href={contact.whatsappUrl}>Écrire</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ft">
+    <img src="/logo/minara-logo-blanc.svg" alt="Minara" width="116" height="30">
+    <p>Des idées aux possibilités.</p>
+    <p>© {annee} Minara</p>
+    <p class="love">With love by ClyElizer</p>
+  </footer>
+</Base>
+
+<script>
+  // Onglets accessibles (flèches gauche/droite)
+  const tablist = (list: Element, onSel?: (t: HTMLElement) => void) => {
+    const tabs = [...list.querySelectorAll<HTMLElement>('[role=tab]')];
+    const sel = (t: HTMLElement, focus = false) => {
+      for (const x of tabs) {
+        const on = x === t;
+        x.setAttribute('aria-selected', String(on));
+        x.tabIndex = on ? 0 : -1;
+        document.getElementById(x.getAttribute('aria-controls')!)!.hidden = !on;
+      }
+      if (focus) t.focus();
+      onSel?.(t);
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => sel(t));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (d) { e.preventDefault(); sel(tabs[(i + d + tabs.length) % tabs.length], true); }
+      });
+    });
+    return sel;
+  };
+  tablist(document.querySelector('.mv .tabs')!);
+  const selPole = tablist(document.querySelector('.pole-tabs')!);
+  addEventListener('pole:select', (e) => {
+    const t = document.querySelector<HTMLElement>(`.pole-tabs [data-pole="${(e as CustomEvent).detail}"]`);
+    if (t) selPole(t);
+  });
+
+  // Diagramme Humain / Technologie
+  const cap = document.getElementById('vcap')!;
+  for (const b of document.querySelectorAll<HTMLElement>('#venn button')) {
+    const show = () => {
+      cap.textContent = b.dataset.cap!;
+      document.querySelectorAll('#venn button').forEach((x) => x.classList.toggle('on', x === b));
+    };
+    b.addEventListener('mouseenter', show); b.addEventListener('focus', show); b.addEventListener('click', show);
+  }
+
+  // Publics
+  const seg = [...document.querySelectorAll<HTMLElement>('.seg button')];
+  for (const b of seg) b.addEventListener('click', () => {
+    for (const x of seg) x.setAttribute('aria-pressed', String(x === b));
+    document.querySelectorAll<HTMLElement>('[data-list]').forEach((l) => (l.hidden = l.dataset.list !== b.dataset.pub));
+  });
+
+  // Copier l'adresse
+  for (const b of document.querySelectorAll<HTMLButtonElement>('button[data-copy]')) {
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(b.dataset.copy!); b.textContent = 'Copié ✓'; }
+      catch { b.textContent = 'Sélectionnez l’adresse'; }
+      setTimeout(() => (b.textContent = 'Copier'), 2000);
+    });
+  }
+
+  // Apparition au défilement
+  const io = new IntersectionObserver((es) => {
+    for (const e of es) if (e.isIntersecting) { e.target.classList.add('vu'); io.unobserve(e.target); }
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.rv').forEach((el) => io.observe(el));
+</script>
