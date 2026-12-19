@@ -1,0 +1,10 @@
+<article class="opp-card{% if state == 'historic' or state == 'closed' %} opp-card--muted{% endif %}">
+  <div class="cluster cluster--between">
+    <span class="badge {% if state == 'open' %}badge--open{% elif state == 'upcoming' %}badge--upcoming{% elif state == 'historic' %}badge--historic{% elif state == 'closed' %}badge--expired{% else %}badge--outline{% endif %}">{% if state == 'historic' %}Historique · {{ opp.campaign.year }}{% else %}{{ states|get:state }}{% endif %}</span>
+    {% if opp.is_demo %}<span class="badge badge--warn">Fictif</span>{% endif %}
+  </div>
+  <h3 class="opp-card__title"><a href="{{ opp.get_absolute_url }}">{{ opp.official_title }}</a></h3>
+  <p class="muted">{{ opp.program.institution.name }} · {{ opp.program.institution.city }} · {{ opp.program.institution.get_sector_display }}</p>
+  <p class="opp-card__meta">{% if opp.pathway %}{{ opp.get_pathway_display }}{% else %}Voie non classée{% endif %}{% if opp.entry_level is not None %} · entrée en {{ opp.get_entry_level_display }}{% endif %}</p>
+  {% if opp.close_date %}<p class="opp-card__deadline">Date limite : {{ opp.close_date|date:"j F Y" }}</p>{% endif %}
+</article>

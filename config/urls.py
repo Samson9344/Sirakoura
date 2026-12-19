@@ -9,6 +9,8 @@ admin.site.__class__ = OTPAdminSite
 urlpatterns = [
     path("", include("apps.core.urls")),
     path("", include("apps.accounts.urls")),
+    path("", include("apps.catalog.urls")),
+    path("", include("apps.students.urls")),
     path("gestion/", include("apps.backoffice.urls")),
     path(settings.EMERGENCY_ADMIN_PATH, admin.site.urls),
 ]

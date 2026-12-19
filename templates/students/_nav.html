@@ -1,0 +1,8 @@
+<nav class="tabs" aria-label="Mon espace">
+  {% url 'accounts:space' as u1 %}{% url 'students:profile' as u2 %}{% url 'students:favourites' as u3 %}{% url 'students:feedback' as u4 %}{% url 'students:account' as u5 %}
+  <a href="{{ u1 }}"{% if request.path == u1 %} aria-current="page"{% endif %}>Tableau</a>
+  <a href="{{ u2 }}"{% if request.path == u2 %} aria-current="page"{% endif %}>Profil</a>
+  <a href="{{ u3 }}"{% if request.path == u3 %} aria-current="page"{% endif %}>Favoris</a>
+  <a href="{{ u4 }}"{% if request.path == u4 %} aria-current="page"{% endif %}>Retour</a>
+  <a href="{{ u5 }}"{% if request.path == u5 %} aria-current="page"{% endif %}>Compte</a>
+</nav>

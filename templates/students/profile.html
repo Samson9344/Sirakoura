@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Mon profil{% endblock %}
+{% block content %}
+<section class="stack"><p class="eyebrow">Mon espace</p><h1>Mon profil</h1>{% include "students/_nav.html" %}</section>
+<nav class="tabs tabs--sub" aria-label="Parties du profil">
+  <a href="?onglet=parcours"{% if tab == "parcours" %} aria-current="page"{% endif %}>Parcours</a>
+  <a href="?onglet=preferences"{% if tab == "preferences" %} aria-current="page"{% endif %}>Préférences</a>
+</nav>
+<section class="form-page stack">
+  {% if tab == "parcours" %}
+  <p class="muted">Votre parcours est comparé aux conditions publiées par les établissements. Nous ne demandons ni pièce d'identité, ni adresse, ni notes détaillées.</p>
+  <form method="post" action="?onglet=parcours" class="stack" novalidate>{% csrf_token %}
+    {% include "partials/form_errors.html" with form=profile_form %}
+    <div class="form-grid">{% for field in profile_form %}{% include "partials/field.html" %}{% endfor %}</div>
+    <div class="cluster"><button class="btn btn--primary" type="submit">Enregistrer mon parcours</button></div>
+  </form>
+  {% else %}
+  <p class="muted">Vos préférences mettent en avant des échéances. Elles ne sont jamais traitées comme des conditions d'admission et ne masquent rien.</p>
+  <form method="post" action="?onglet=preferences" class="stack" novalidate>{% csrf_token %}
+    {% include "partials/form_errors.html" with form=prefs_form %}
+    {% for field in prefs_form %}{% include "partials/field.html" %}{% endfor %}
+    <div class="cluster"><button class="btn btn--primary" type="submit">Enregistrer mes préférences</button></div>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

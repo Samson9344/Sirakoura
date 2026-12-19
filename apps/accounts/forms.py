@@ -18,6 +18,12 @@ class EmailAuthenticationForm(CarnetFormMixin, AuthenticationForm):
 class ActivationPasswordForm(CarnetFormMixin, SetPasswordForm):
     """Définition du mot de passe à partir d'un lien unique."""
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Les règles sont résumées une fois au-dessus du formulaire.
+        self.fields["new_password1"].help_text = ""
+        self.fields["new_password2"].help_text = ""
+
 
 class CarnetPasswordChangeForm(CarnetFormMixin, PasswordChangeForm):
     pass

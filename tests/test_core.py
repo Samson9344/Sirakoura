@@ -57,3 +57,14 @@ def test_bootstrap_admin_once(capsys):
     assert user.is_team_admin and not user.has_usable_password()
     with pytest.raises(CommandError):
         call_command("bootstrap_admin", "autre@exemple.test")
+
+
+def test_health_reports_database_outage(client, monkeypatch):
+    from django.db import DatabaseError, connection
+
+    def broken_cursor(*args, **kwargs):
+        raise DatabaseError("injoignable")
+
+    monkeypatch.setattr(connection, "cursor", broken_cursor)
+    response = client.get("/sante/")
+    assert response.status_code == 503 and response.json()["status"] == "database_unavailable"

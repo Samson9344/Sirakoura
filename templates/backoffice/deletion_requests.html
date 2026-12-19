@@ -1,0 +1,10 @@
+{% extends "backoffice/base.html" %}
+{% block title %}Demandes de suppression{% endblock %}
+{% block content %}
+<header class="stack"><p class="eyebrow">Gestion</p><h1>Demandes de suppression</h1>
+<p class="muted">Traiter une demande supprime définitivement le compte, le profil, les préférences et les favoris. Les retours restent, sans auteur.</p></header>
+{% if pending %}<div class="table-wrap" tabindex="0"><table class="table"><thead><tr><th>Compte</th><th>Demandée le</th><th>Raison</th><th></th></tr></thead>
+<tbody>{% for r in pending %}<tr><td>{{ r.user.email }}</td><td>{{ r.created_at|date:"d/m/Y" }}</td><td>{{ r.reason|default:"—" }}</td>
+<td><form method="post" action="{% url 'backoffice:deletion_handle' r.pk %}">{% csrf_token %}<button class="btn btn--danger btn--sm" type="submit">Supprimer définitivement</button></form></td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty"><p class="empty__title">Aucune demande en attente.</p></div>{% endif %}
+{% endblock %}

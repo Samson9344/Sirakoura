@@ -18,6 +18,10 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from apps.accounts.models import ActivationToken, User
 from apps.audit.models import AuditEvent
+from apps.catalog.models import AdmissionOpportunity
+from apps.feedback.models import Feedback
+from apps.monitoring.models import UpdateProposal
+from apps.students.models import DeletionRequest
 
 from .forms import AccountStatusForm, StaffCreateForm, StudentCreateForm, TotpConfirmForm
 from .permissions import team_admin, team_member
@@ -34,6 +38,13 @@ def dashboard(request):
                 password__startswith=UNUSABLE_PASSWORD_PREFIX
             ).count(),
         },
+        "catalog": {
+            "published": AdmissionOpportunity.objects.published().count(),
+            "drafts": AdmissionOpportunity.objects.filter(status__in=["draft", "review"]).count(),
+        },
+        "feedback_new": Feedback.objects.filter(status=Feedback.Status.NEW).count(),
+        "deletions": DeletionRequest.objects.filter(handled_at__isnull=True).count(),
+        "proposals_pending": UpdateProposal.objects.filter(status="pending").count(),
         "recent_events": AuditEvent.objects.select_related("actor")[:8],
     }
     return render(request, "backoffice/dashboard.html", context)
@@ -140,8 +151,8 @@ def account_detail(request, pk):
     )
 
 
-@require_POST
 @team_member
+@require_POST
 def account_status(request, pk):
     user = _get_manageable(request, pk)
     if user == request.user:
@@ -162,8 +173,8 @@ def account_status(request, pk):
     return redirect("backoffice:account_detail", pk=pk)
 
 
-@require_POST
 @team_member
+@require_POST
 def account_issue_link(request, pk):
     user = _get_manageable(request, pk)
     if not user.is_active:

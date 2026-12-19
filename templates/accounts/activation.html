@@ -7,6 +7,8 @@
 <form method="post" class="stack" novalidate>
   {% csrf_token %}
   {% include "partials/form_errors.html" %}
+  {% if form.errors and not form.non_field_errors %}<div class="message message--error" role="alert"><p><strong>Le mot de passe n'a pas été enregistré.</strong> {% for e in form.new_password2.errors %}{{ e }} {% endfor %}{% for e in form.new_password1.errors %}{{ e }} {% endfor %}Saisissez-le à nouveau dans les deux champs.</p></div>{% endif %}
+  <p class="muted">Au moins 10 caractères, pas uniquement des chiffres, ni un mot de passe courant, ni proche de votre adresse e-mail. Ce lien reste valable tant que le mot de passe n'est pas enregistré.</p>
   {% include "partials/field.html" with field=form.new_password1 %}
   {% include "partials/field.html" with field=form.new_password2 %}
   <button class="btn btn--primary btn--block" type="submit">Enregistrer le mot de passe</button>

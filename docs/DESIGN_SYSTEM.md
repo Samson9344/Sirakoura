@@ -14,7 +14,7 @@ Direction visuelle validée le 11/12/2026. Fichiers : `static/css/tokens.css`, `
 | graphite / ardoise | #3E4640 / #5B6159 | Texte courant / secondaire |
 
 Catégories du calendrier (toujours avec une icône, jamais la couleur seule) : candidatures
-#B3261E, examens #6B3FA0, résultats #2E7D4F, inscriptions #C99A06.
+#B3261E, examens #6B3FA0, résultats #2A7449, inscriptions #C99A06.
 
 ## Typographie
 
@@ -31,6 +31,13 @@ Boutons (`btn--primary|secondary|ghost|danger`), champs (`field`, erreurs, aide)
 (`ok|warn|err|mute|outline|expired|open|upcoming|historic`), cartes, panneaux, états vides,
 messages, tableaux, onglets, mise en page d'authentification et de gestion, icônes en sprite SVG
 (`static/icons/sprite.svg`).
+
+## Composants du lot C
+
+Puce d'événement (`chip cat--*`, états expiré et sélectionné), grille du calendrier, agenda mobile,
+panneau d'événement, carte d'opportunité (atténuée si clôturée ou historique), pastille de filtre
+retirable, ligne de temps de la fiche, badges de provenance (`partials/prov_badge.html`), extrait
+justificatif, badges de publication côté gestion.
 
 ## Accessibilité
 

@@ -1,0 +1,6 @@
+# Répétition générale de la production sur un poste local. Ajouté par-dessus compose.prod.yaml
+# par deploy/rehearse.sh : seul Caddy change (ports locaux, certificat interne pour localhost).
+services:
+  caddy:
+    ports: !override
+      - "127.0.0.1:${REHEARSAL_HTTPS_PORT:-8443}:443"

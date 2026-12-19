@@ -12,3 +12,4 @@ private/
 *.sqlite3
 *.log
 .DS_Store
+deploy/.rehearsal.env

@@ -1,0 +1,17 @@
+{% extends "backoffice/base.html" %}
+{% block title %}Retours{% endblock %}
+{% block content %}
+<header class="stack"><p class="eyebrow">Gestion</p><h1>Retours des étudiants</h1></header>
+<nav class="tabs" aria-label="Statut">{% for v, l in statuses %}<a href="?statut={{ v }}{% if category %}&amp;categorie={{ category }}{% endif %}"{% if status == v %} aria-current="page"{% endif %}>{{ l }}</a>{% endfor %}<a href="?statut=tous"{% if status == "tous" %} aria-current="page"{% endif %}>Tous</a></nav>
+<p class="cluster small">Catégorie : <a href="?statut={{ status }}">toutes</a>{% for v, l in categories %} · <a href="?statut={{ status }}&amp;categorie={{ v }}"{% if category == v %} aria-current="true"{% endif %}>{{ l }}</a>{% endfor %}</p>
+{% if page.object_list %}<div class="stack">{% for f in page.object_list %}
+<article class="card stack">
+  <div class="cluster cluster--between"><p class="cluster"><span class="badge badge--outline">{{ f.get_category_display }}</span><span class="muted small">{{ f.created_at|date:"d/m/Y H:i" }} · {{ f.author.email|default:"compte supprimé" }}</span></p>
+  <form method="post" action="{% url 'backoffice:feedback_status' f.pk %}" class="cluster">{% csrf_token %}<input type="hidden" name="back" value="{{ request.get_full_path }}">
+    <label class="visually-hidden" for="st-{{ f.pk }}">Statut</label><select id="st-{{ f.pk }}" name="status" class="field__input field__input--sm">{% for v, l in statuses %}<option value="{{ v }}"{% if f.status == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    <button class="btn btn--ghost btn--sm" type="submit">Mettre à jour</button></form></div>
+  <p>{{ f.message|linebreaksbr }}</p>
+  {% if f.opportunity %}<p class="small">Fiche : <a href="{% url 'backoffice:opportunity_detail' f.opportunity.pk %}">{{ f.opportunity.official_title }}</a></p>{% endif %}
+</article>{% endfor %}</div>
+{% else %}<div class="empty"><p class="empty__title">Aucun retour dans cette vue.</p></div>{% endif %}
+{% endblock %}
